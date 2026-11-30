@@ -14,8 +14,11 @@ public class Enemy : MonoBehaviour, IDamageable
     public UnityEvent onHit;
     public UnityEvent onDeath;
 
+    public static event System.Action<Enemy> AnyEnemyDied;
+
     private int health;
     private SpriteRenderer spriteRenderer;
+    private EnemyMovement movement;
 
     [Header("Hit Flash")]
     public float hitFlashDuration = 0.1f;
@@ -38,6 +41,7 @@ public class Enemy : MonoBehaviour, IDamageable
         health = maxHealth;
 
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        movement = GetComponent<EnemyMovement>();
 
         propertyBlock = new MaterialPropertyBlock();
     }
@@ -57,8 +61,11 @@ public class Enemy : MonoBehaviour, IDamageable
                 Quaternion.identity
             );
 
-            indicator.GetComponent<DamageIndicator>()
-                .SetDamageText(damage, "-");
+            DamageIndicator damageText =
+                indicator.GetComponent<DamageIndicator>();
+
+            if (damageText)
+                damageText.SetDamageText(damage, "-");
         }
 
         // Hurt sound
@@ -82,6 +89,22 @@ public class Enemy : MonoBehaviour, IDamageable
             Die();
     }
 
+    // ---------- Status Effects ----------
+
+    public void ApplySlow(float slowAmount, float duration)
+    {
+        if (IsDead || movement == null) return;
+
+        movement.ApplySlow(slowAmount, duration);
+    }
+
+    public void ApplyStun(float duration)
+    {
+        if (IsDead || movement == null) return;
+
+        movement.ApplyStun(duration);
+    }
+
     // ---------- Hit Flash ----------
 
     private IEnumerator HitFlash()
@@ -93,24 +116,15 @@ public class Enemy : MonoBehaviour, IDamageable
             float amount = 1f - (elapsed / hitFlashDuration);
 
             spriteRenderer.GetPropertyBlock(propertyBlock);
-
-            propertyBlock.SetFloat(
-                FlashAmountID,
-                amount
-            );
-
+            propertyBlock.SetFloat(FlashAmountID, amount);
             spriteRenderer.SetPropertyBlock(propertyBlock);
 
             elapsed += Time.deltaTime;
-
             yield return null;
         }
 
-        // Reset flash
         spriteRenderer.GetPropertyBlock(propertyBlock);
-
         propertyBlock.SetFloat(FlashAmountID, 0f);
-
         spriteRenderer.SetPropertyBlock(propertyBlock);
 
         flashCoroutine = null;
@@ -120,11 +134,9 @@ public class Enemy : MonoBehaviour, IDamageable
 
     private void Die()
     {
-        GameObject boom = null;
-
         if (boomEffect)
         {
-            boom = Instantiate(
+            GameObject boom = Instantiate(
                 boomEffect,
                 transform.position,
                 Quaternion.identity
@@ -137,6 +149,7 @@ public class Enemy : MonoBehaviour, IDamageable
             PlayerProgression.Instance.AddXP(xpValue);
 
         onDeath?.Invoke();
+        AnyEnemyDied?.Invoke(this);
 
         Destroy(gameObject);
     }

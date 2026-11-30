@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a56df9cc3a88aa749a54a8f564acbc24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  sfxSource: {fileID: 7181189914936563885}
 --- !u!82 &7181189914936563885
 AudioSource:
   m_ObjectHideFlags: 0

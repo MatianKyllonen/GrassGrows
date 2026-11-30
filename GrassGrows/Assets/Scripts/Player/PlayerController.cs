@@ -76,6 +76,10 @@ public class PlayerController : MonoBehaviour
     public float attackRecovery = 0.25f;
     public GameObject attackEffectPrefab;
     public event System.Action<Vector2Int> onAttackCellHit;
+    public event System.Action<Enemy> onAttackEnemyHit;
+    public event System.Action onAttackLanded;
+    public event System.Action<Vector2Int> onDashEnded;
+    public event System.Func<bool> onBeforeFatalHit;
 
     [Header("Health")]
     public int maxHealth = 3;
@@ -154,6 +158,7 @@ public class PlayerController : MonoBehaviour
     private bool isMoving;
     private bool isAttacking;
     private Coroutine attackRoutine;
+    private bool attackHitThisSwing;
 
     // ---------- Initialization ----------
 
@@ -591,6 +596,7 @@ public class PlayerController : MonoBehaviour
 
 
         var alreadyHit = new HashSet<Collider2D>();
+        attackHitThisSwing = false;
 
         float t = 0f;
 
@@ -603,6 +609,8 @@ public class PlayerController : MonoBehaviour
             yield return null;
 
         } while (t < attackActive);
+
+        if (attackHitThisSwing) onAttackLanded?.Invoke();
 
         yield return new WaitForSeconds(attackRecovery);
 
@@ -628,6 +636,9 @@ public class PlayerController : MonoBehaviour
             if (alreadyHit.Add(h) && h.TryGetComponent<IDamageable>(out var d))
             {
                 d.Hit(transform.position, attackDamage);
+                attackHitThisSwing = true;
+                if (h.TryGetComponent<Enemy>(out var enemy))
+                    onAttackEnemyHit?.Invoke(enemy);
 
                 if (attackEffectPrefab)
                 {
@@ -931,6 +942,7 @@ public class PlayerController : MonoBehaviour
                 DashPassCell(from + dashStep * nextCell, dashHit);
                 nextCell++;
             }
+            onDashEnded?.Invoke(target);
         }
 
         if (!dash)
@@ -977,6 +989,14 @@ public class PlayerController : MonoBehaviour
         if (IsDead || IsDashing || IsInvincible)
             return;
 
+        if (Health <= 1 && onBeforeFatalHit != null && onBeforeFatalHit.Invoke())
+        {
+            onHit?.Invoke();
+            onHealthChanged?.Invoke(Health, maxHealth);
+            StartCoroutine(Invincibility());
+            return;
+        }
+
         Health--;
 
         CancelCharge();
@@ -998,6 +1018,18 @@ public class PlayerController : MonoBehaviour
         }
 
         StartCoroutine(Invincibility());
+    }
+
+    public void RestoreHealth(int amount)
+    {
+        if (IsDead || amount <= 0 || Health >= maxHealth) return;
+        Health = Mathf.Min(maxHealth, Health + amount);
+        onHealthChanged?.Invoke(Health, maxHealth);
+    }
+
+    public void SetHealthAfterSecondChance(int value)
+    {
+        Health = Mathf.Clamp(value, 1, maxHealth);
     }
 
     private void CheckContact()

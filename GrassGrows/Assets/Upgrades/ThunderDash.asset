@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7808cda55d21a69428fb0f949b1390b8, type: 3}
+  m_Name: ThunderDash
+  m_EditorClassIdentifier: Assembly-CSharp::ThunderDashUpgrade
+  title: Thunder Dash
+  description: Dashing releases lightning along its path, damaging and briefly slowing enemies.
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 1
+  baseDamage: 5
+  damagePerStack: 1
+  debuffDuration: 2
+  lightningVisual: {fileID: 4649105778864546351, guid: ab3747bde38ef504ea063ac7c7502d2c, type: 3}
