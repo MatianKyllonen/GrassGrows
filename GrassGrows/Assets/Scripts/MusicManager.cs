@@ -12,8 +12,10 @@ public class MusicManager : MonoBehaviour
 
     [Header("Music Clips")]
     public AudioClip normalMusic;
+    public AudioClip sunSetTrack;
     public AudioClip midnightMusic;
     public AudioClip gameOverTrack;
+    
 
     [Header("Volume")]
     [Range(0f, 1f)]
@@ -29,6 +31,7 @@ public class MusicManager : MonoBehaviour
     private Coroutine transitionRoutine;
 
     private bool midnightStarted;
+    private bool sunsetStarted;
     private bool gameOverStarted;
 
     private void Awake()
@@ -68,9 +71,20 @@ public class MusicManager : MonoBehaviour
         if (transitionRoutine != null)
             StopCoroutine(transitionRoutine);
 
-        transitionRoutine = StartCoroutine(
-            ChangeMusic(midnightMusic, gameplayVolume, fadeOutTime, fadeInTime)
-        );
+        transitionRoutine = StartCoroutine(ChangeMusic(midnightMusic, gameplayVolume, fadeOutTime, fadeInTime));
+    }
+
+    public void PlaySunsetMusic(float fadeOutTime, float fadeInTime)
+    {
+        if (sunsetStarted || gameOverStarted)
+            return;
+
+        sunsetStarted = true;
+
+        if (transitionRoutine != null)
+            StopCoroutine(transitionRoutine);
+
+        transitionRoutine = StartCoroutine(ChangeMusic(sunSetTrack, gameplayVolume, fadeOutTime, fadeInTime));
     }
 
     public void PlayGameOverMusic(float fadeOutTime, float fadeInTime)

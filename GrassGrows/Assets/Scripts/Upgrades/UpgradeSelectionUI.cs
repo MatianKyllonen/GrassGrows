@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using static Upgrade;
 
 public class UpgradeSelectionUI : MonoBehaviour
 {
@@ -16,12 +17,19 @@ public class UpgradeSelectionUI : MonoBehaviour
         public TMP_Text description;
         public Image icon;
         public TMP_Text stacks;
+        public TMP_Text rarity;
+        public Image frame;
     }
 
     public GameObject panel;
     public Card[] cards;   // 3 cards
     [Tooltip("On: shows the level you'd reach by picking (a new card reads 1/3). Off: shows how many you own now (0/3).")]
     public bool showNextStack = true;
+
+    [Header("Rarity Colors")]
+    public Color commonColor = Color.white;
+    public Color rareColor = new Color(0.3f, 0.6f, 1f);
+    public Color legendaryColor = new Color(1f, 0.75f, 0.2f);
 
     private List<Upgrade> current = new List<Upgrade>();
     private Action<Upgrade> onPick;
@@ -50,6 +58,11 @@ public class UpgradeSelectionUI : MonoBehaviour
                 cards[i].stacks.text = $"{shown}/{u.maxStacks}";
             }
 
+
+            Color rc = u.rarity == Rarity.Legendary ? legendaryColor: u.rarity == Rarity.Rare ? rareColor: commonColor;
+
+            if (cards[i].rarity) { cards[i].rarity.text = u.rarity.ToString(); cards[i].rarity.color = rc; }
+            if (cards[i].frame) cards[i].frame.color = rc;
             if (cards[i].icon) { cards[i].icon.sprite = u.icon; cards[i].icon.enabled = u.icon != null; }
 
             int index = i;

@@ -17,17 +17,17 @@ public class GameManager : MonoBehaviour
     [Header("Timer")]
     public TextMeshProUGUI timerText;
 
-    [Header("Dawn")]
-    public float dawnTime = 360f;
-    public float dawnFadeDuration = 6f;
+    [Header("Sunset")]
+    public float sunsetTime = 360f;
+    public float sunsetFadeDuration = 6f;
 
-    public Light2D lightADawn;
-    public Color lightADawnColor = new Color(1f, 0.75f, 0.5f);
+    public Light2D lightAsunset;
+    public Color lightAsunsetColor = new Color(1f, 0.75f, 0.5f);
 
-    public Light2D lightBDawn;
-    public Color lightBDawnColor = new Color(1f, 0.85f, 0.65f);
+    public Light2D lightBsunset;
+    public Color lightBsunsetColor = new Color(1f, 0.85f, 0.65f);
 
-    public bool IsDawn { get; private set; }
+    public bool Issunset { get; private set; }
 
     [Header("Midnight")]
     public float midnightTime = 720f;
@@ -60,7 +60,7 @@ public class GameManager : MonoBehaviour
     private bool timerRunning = false;
     private bool isGameOver = false;
 
-    private Coroutine dawnFadeCoroutine;
+    private Coroutine sunsetFadeCoroutine;
 
     private void Awake()
     {
@@ -93,8 +93,8 @@ public class GameManager : MonoBehaviour
             int minutes = Mathf.FloorToInt(elapsedTime / 60f);
             int seconds = Mathf.FloorToInt(elapsedTime % 60f);
 
-            if (!IsDawn && elapsedTime >= dawnTime)
-                StartDawn();
+            if (!Issunset && elapsedTime >= sunsetTime)
+                Startsunset();
 
             if (!IsMidnight && elapsedTime >= midnightTime)
                 StartMidnight();
@@ -109,51 +109,54 @@ public class GameManager : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.N))
         {
-            StartDawn();
+            Startsunset();
         }
     }
 
-    private void StartDawn()
+    private void Startsunset()
     {
-        if (IsDawn || IsMidnight)
+        if (Issunset || IsMidnight)
             return;
 
-        IsDawn = true;
+        Issunset = true;
 
-        elapsedTime = dawnTime;
+        elapsedTime = sunsetTime;
 
         PauseTimer();
 
-        dawnFadeCoroutine = StartCoroutine(FadeDawnLights());
+        if (MusicManager.Instance != null)
+            MusicManager.Instance.PlaySunsetMusic(6.5f, 0.0f);
+
+        sunsetFadeCoroutine = StartCoroutine(FadesunsetLights());
     }
 
-    private IEnumerator FadeDawnLights()
+    private IEnumerator FadesunsetLights()
     {
         Color startA = lightA ? lightA.color : Color.white;
         Color startB = lightB ? lightB.color : Color.white;
 
-        float duration = Mathf.Max(0.01f, dawnFadeDuration);
+        float duration = Mathf.Max(0.01f, sunsetFadeDuration);
 
         for (float t = 0f; t < duration; t += Time.deltaTime)
         {
             float p = Mathf.Clamp01(t / duration);
 
             if (lightA)
-                lightA.color = Color.Lerp(startA, lightADawnColor, p);
+                lightA.color = Color.Lerp(startA, lightAsunsetColor, p);
 
             if (lightB)
-                lightB.color = Color.Lerp(startB, lightBDawnColor, p);
+                lightB.color = Color.Lerp(startB, lightBsunsetColor, p);
 
             yield return null;
         }
 
         if (lightA)
-            lightA.color = lightADawnColor;
+            lightA.color = lightAsunsetColor;
 
         if (lightB)
-            lightB.color = lightBDawnColor;
+            lightB.color = lightBsunsetColor;
 
-        dawnFadeCoroutine = null;
+        sunsetFadeCoroutine = null;
 
         timerRunning = true;
     }
@@ -165,11 +168,11 @@ public class GameManager : MonoBehaviour
 
         IsMidnight = true;
 
-        // Stop an ongoing dawn transition if midnight is triggered manually.
-        if (dawnFadeCoroutine != null)
+        // Stop an ongoing sunset transition if midnight is triggered manually.
+        if (sunsetFadeCoroutine != null)
         {
-            StopCoroutine(dawnFadeCoroutine);
-            dawnFadeCoroutine = null;
+            StopCoroutine(sunsetFadeCoroutine);
+            sunsetFadeCoroutine = null;
         }
 
         elapsedTime = midnightTime;

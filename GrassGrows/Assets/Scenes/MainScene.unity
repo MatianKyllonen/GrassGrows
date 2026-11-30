@@ -395,6 +395,17 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &22651681 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 362505357515491924, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+  m_PrefabInstance: {fileID: 555116850}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &29921704
 GameObject:
   m_ObjectHideFlags: 0
@@ -2058,12 +2069,12 @@ MonoBehaviour:
   board: {fileID: 816545880}
   fader: {fileID: 1636547871}
   timerText: {fileID: 1566580156}
-  dawnTime: 360
-  dawnFadeDuration: 6
-  lightADawn: {fileID: 456424867}
-  lightADawnColor: {r: 0.94509804, g: 0.2, b: 0.12156863, a: 1}
-  lightBDawn: {fileID: 619394801}
-  lightBDawnColor: {r: 0.9098039, g: 0.4117647, b: 0.25882354, a: 1}
+  sunsetTime: 360
+  sunsetFadeDuration: 6
+  lightAsunset: {fileID: 456424867}
+  lightAsunsetColor: {r: 0.9725491, g: 0.7725491, b: 0.227451, a: 1}
+  lightBsunset: {fileID: 619394801}
+  lightBsunsetColor: {r: 0.9450981, g: 0.3921569, b: 0.121568635, a: 1}
   midnightTime: 720
   midnightFadeDuration: 6
   leaves: {fileID: 1854718378}
@@ -2120,8 +2131,8 @@ MonoBehaviour:
     weight: 8
     unlockTime: 40
   - prefab: {fileID: 5471314403311646601, guid: e4489676597e86f41b31e71e315f7983, type: 3}
-    weight: 6
-    unlockTime: 240
+    weight: 5
+    unlockTime: 360
   - prefab: {fileID: 2774027085464110381, guid: 399f262e37a5d0a418fe78b99221454f, type: 3}
     weight: 9
     unlockTime: 60
@@ -2132,8 +2143,8 @@ MonoBehaviour:
     weight: 7
     unlockTime: 90
   - prefab: {fileID: 5471314403311646601, guid: 93164a083c450c3499b29597a0a40893, type: 3}
-    weight: 7
-    unlockTime: 320
+    weight: 5
+    unlockTime: 420
   enemyMask:
     serializedVersion: 2
     m_Bits: 128
@@ -2143,7 +2154,7 @@ MonoBehaviour:
   rampTime: 720
   maxAlive: 3
   maxAliveIncrease: 1
-  maxAliveIncreaseInterval: 30
+  maxAliveIncreaseInterval: 50
   maxAliveCap: 25
   elapsed: 0
 --- !u!1 &135983600
@@ -5610,6 +5621,17 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &346828978 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 362505357515491924, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+  m_PrefabInstance: {fileID: 1358111369}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &348561221
 GameObject:
   m_ObjectHideFlags: 0
@@ -9553,6 +9575,10 @@ PrefabInstance:
       propertyPath: m_fontColor32.rgba
       value: 1681011250
       objectReference: {fileID: 0}
+    - target: {fileID: 8045320437797546088, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: a3be795beffef0c46ad269fab42d1bae, type: 3}
     - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4288124823
@@ -23735,6 +23761,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d541d6443ea37f54c8ed00e81e69d9c6, type: 2}
   - {fileID: 11400000, guid: d92af4bf30a0304488d033de3d07c1e7, type: 2}
   - {fileID: 11400000, guid: 54b2c314012d6e347bee45e087caecbb, type: 2}
+  - {fileID: 11400000, guid: 068bfd4f9e5f5be4dac1ff60095d72fa, type: 2}
   - {fileID: 11400000, guid: aa1877e45ef8ec44cacaef99c07bbd3b, type: 2}
   - {fileID: 11400000, guid: 5a00cf1117b218d4a9d143df2c42bce2, type: 2}
   - {fileID: 11400000, guid: 09b8aee319518224fa6b63c9d044e4d4, type: 2}
@@ -23743,8 +23770,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b63add6cb345b0043bcb798228e5ca07, type: 2}
   - {fileID: 11400000, guid: 5aec6864ca5f9a44fa3ba401a65560c0, type: 2}
   - {fileID: 11400000, guid: 6e7a816887e0a3347b0568cbd9c8c74a, type: 2}
+  - {fileID: 11400000, guid: b6aff5a925bc5454c99a75d1e772297e, type: 2}
   selectionUI: {fileID: 2099007316}
   cardUIAnimator: {fileID: 1351643157}
+  commonWeight: 73
+  rareWeight: 25
+  legendaryWeight: 2
+  testingUpgrades: []
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078
 Transform:
@@ -24987,6 +25019,13 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 4d8ebc881590b4f4aa7edab0068335d3, type: 3}
+    - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+      propertyPath: m_text
+      value: 'Leave a patch of fire after attacking
+
+
+        <i>Further upgrades increase damage and lifetime'
+      objectReference: {fileID: 0}
     - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4288124823
@@ -39353,17 +39392,26 @@ MonoBehaviour:
     description: {fileID: 1346707065}
     icon: {fileID: 1518937699}
     stacks: {fileID: 1965915948}
+    rarity: {fileID: 0}
+    frame: {fileID: 6025732303620629395}
   - button: {fileID: 1358111374}
     title: {fileID: 1358111373}
     description: {fileID: 1358111372}
     icon: {fileID: 1358111371}
     stacks: {fileID: 190949801}
+    rarity: {fileID: 0}
+    frame: {fileID: 346828978}
   - button: {fileID: 555116855}
     title: {fileID: 555116854}
     description: {fileID: 555116853}
     icon: {fileID: 555116852}
     stacks: {fileID: 461013297}
+    rarity: {fileID: 0}
+    frame: {fileID: 22651681}
   showNextStack: 0
+  commonColor: {r: 1, g: 1, b: 1, a: 1}
+  rareColor: {r: 0.25882354, g: 0.7490196, b: 0.909804, a: 1}
+  legendaryColor: {r: 0.9725491, g: 0.7725491, b: 0.227451, a: 1}
 --- !u!1 &2101541495
 GameObject:
   m_ObjectHideFlags: 0
@@ -40126,7 +40174,18 @@ PrefabInstance:
     - target: {fileID: 8045320437797546088, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: e602d44c625fb0141b283c2d3f66ed28, type: 3}
+      objectReference: {fileID: 21300000, guid: 5461656878220e14abcbe726837f5059, type: 3}
+    - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+      propertyPath: m_text
+      value: 'Fire an arrow with each attack
+
+
+        <i>Further upgrades increase damage and range'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8519776940719869378, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4288124823
@@ -40136,6 +40195,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+--- !u!114 &6025732303620629395 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 362505357515491924, guid: 0c0e18a1f1786a7448cc676bfeb96a4c, type: 3}
+  m_PrefabInstance: {fileID: 6025732303620629394}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &7009380450882355863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40144,6 +40214,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 92353888421799742, guid: cf17481d5eb3b014caf166c1167f912b, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1438085899166444342, guid: cf17481d5eb3b014caf166c1167f912b, type: 3}
+      propertyPath: sunSetTrack
+      value: 
+      objectReference: {fileID: 8300000, guid: bb1a4be54a5430b4ca1edcd66dfff518, type: 3}
     - target: {fileID: 6365489195421025573, guid: cf17481d5eb3b014caf166c1167f912b, type: 3}
       propertyPath: m_Name
       value: Music

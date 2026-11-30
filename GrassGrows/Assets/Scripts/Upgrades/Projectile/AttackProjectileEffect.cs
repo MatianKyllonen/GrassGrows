@@ -18,14 +18,18 @@ public class AttackProjectileEffect : MonoBehaviour
         this.pierce = pierce;
     }
 
-    private void OnAttack(Vector2Int target)
-    {
-        if (!prefab || !player) return;
+private void OnAttack(Vector2Int target)
+{
+    if (!prefab || !player) return;
 
-        Vector2Int dir = target - player.Cell;   // the swing direction
-        if (dir == Vector2Int.zero) return;
+    Vector2Int dir = target - player.Cell;   // the swing direction
+    if (dir == Vector2Int.zero) return;
 
-        var p = Instantiate(prefab, player.board.CellToWorld(player.Cell, prefab.transform.position.z), Quaternion.identity);
-        p.Init(player.board, player.enemyMask, player.Cell, dir, range, damage, pierce);
-    }
+    Vector3 offset = (Vector3)((Vector2)dir).normalized * (0.5f * player.board.cellSize);
+    Vector3 spawnPos = player.board.CellToWorld(player.Cell, prefab.transform.position.z) + offset;
+
+    var p = Instantiate(prefab, spawnPos, Quaternion.identity);
+    p.Init(player.board, player.enemyMask, player.Cell, dir, range, damage, pierce);
+}
+
 }
