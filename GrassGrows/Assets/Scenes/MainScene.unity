@@ -2058,6 +2058,12 @@ MonoBehaviour:
   board: {fileID: 816545880}
   fader: {fileID: 1636547871}
   timerText: {fileID: 1566580156}
+  dawnTime: 360
+  dawnFadeDuration: 6
+  lightADawn: {fileID: 456424867}
+  lightADawnColor: {r: 0.94509804, g: 0.2, b: 0.12156863, a: 1}
+  lightBDawn: {fileID: 619394801}
+  lightBDawnColor: {r: 0.9098039, g: 0.4117647, b: 0.25882354, a: 1}
   midnightTime: 720
   midnightFadeDuration: 6
   leaves: {fileID: 1854718378}
@@ -4609,6 +4615,81 @@ Transform:
   - {fileID: 538766268}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &263144201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 263144202}
+  - component: {fileID: 263144204}
+  - component: {fileID: 263144203}
+  m_Layer: 5
+  m_Name: XpGainFlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &263144202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263144201}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 851127015}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &263144203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263144201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &263144204
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263144201}
+  m_CullTransparentMesh: 1
 --- !u!1 &263509577
 GameObject:
   m_ObjectHideFlags: 0
@@ -7406,7 +7487,7 @@ MonoBehaviour:
   m_SelectionSources:
     rid: 8289723377008771232
   m_FalloffIntensity: 0.5
-  m_Color: {r: 0.9450981, g: 0.3921569, b: 0.121568635, a: 1}
+  m_Color: {r: 0.94509804, g: 0.3921569, b: 0.12156862, a: 1}
   m_Intensity: 5
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
@@ -13724,6 +13805,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1543393665}
+  - {fileID: 263144202}
   m_Father: {fileID: 1653122113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
@@ -23633,6 +23715,14 @@ MonoBehaviour:
   onLevelChanged:
     m_PersistentCalls:
       m_Calls: []
+  xpSliderMoveSpeed: 1
+  xpSliderIncrement: 0.05
+  xpGainFlash: {fileID: 263144203}
+  xpGainFlashDuration: 0.3
+  xpColorStart: {r: 0.98823535, g: 0.9725491, b: 0.5019608, a: 1}
+  xpColorEnd: {r: 0.9294118, g: 0.50980395, b: 0, a: 1}
+  xpColorLerpSpeed: 3
+  xpColorIncrement: 0.25
   upgradePool:
   - {fileID: 11400000, guid: 1a28e53be13434944a6b02a5c88b26b0, type: 2}
   - {fileID: 11400000, guid: a5a5e3205df9ee747ad7ab729255ac35, type: 2}

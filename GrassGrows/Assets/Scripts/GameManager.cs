@@ -17,8 +17,20 @@ public class GameManager : MonoBehaviour
     [Header("Timer")]
     public TextMeshProUGUI timerText;
 
+    [Header("Dawn")]
+    public float dawnTime = 360f;
+    public float dawnFadeDuration = 6f;
+
+    public Light2D lightADawn;
+    public Color lightADawnColor = new Color(1f, 0.75f, 0.5f);
+
+    public Light2D lightBDawn;
+    public Color lightBDawnColor = new Color(1f, 0.85f, 0.65f);
+
+    public bool IsDawn { get; private set; }
+
     [Header("Midnight")]
-    public float midnightTime = 720f;         
+    public float midnightTime = 720f;
     public float midnightFadeDuration = 6f;
 
     public ParticleSystem leaves;
@@ -47,6 +59,8 @@ public class GameManager : MonoBehaviour
     private float elapsedTime;
     private bool timerRunning = false;
     private bool isGameOver = false;
+
+    private Coroutine dawnFadeCoroutine;
 
     private void Awake()
     {
@@ -79,6 +93,9 @@ public class GameManager : MonoBehaviour
             int minutes = Mathf.FloorToInt(elapsedTime / 60f);
             int seconds = Mathf.FloorToInt(elapsedTime % 60f);
 
+            if (!IsDawn && elapsedTime >= dawnTime)
+                StartDawn();
+
             if (!IsMidnight && elapsedTime >= midnightTime)
                 StartMidnight();
 
@@ -90,6 +107,55 @@ public class GameManager : MonoBehaviour
         {
             StartMidnight();
         }
+        if (Input.GetKeyDown(KeyCode.N))
+        {
+            StartDawn();
+        }
+    }
+
+    private void StartDawn()
+    {
+        if (IsDawn || IsMidnight)
+            return;
+
+        IsDawn = true;
+
+        elapsedTime = dawnTime;
+
+        PauseTimer();
+
+        dawnFadeCoroutine = StartCoroutine(FadeDawnLights());
+    }
+
+    private IEnumerator FadeDawnLights()
+    {
+        Color startA = lightA ? lightA.color : Color.white;
+        Color startB = lightB ? lightB.color : Color.white;
+
+        float duration = Mathf.Max(0.01f, dawnFadeDuration);
+
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float p = Mathf.Clamp01(t / duration);
+
+            if (lightA)
+                lightA.color = Color.Lerp(startA, lightADawnColor, p);
+
+            if (lightB)
+                lightB.color = Color.Lerp(startB, lightBDawnColor, p);
+
+            yield return null;
+        }
+
+        if (lightA)
+            lightA.color = lightADawnColor;
+
+        if (lightB)
+            lightB.color = lightBDawnColor;
+
+        dawnFadeCoroutine = null;
+
+        timerRunning = true;
     }
 
     private void StartMidnight()
@@ -99,9 +165,17 @@ public class GameManager : MonoBehaviour
 
         IsMidnight = true;
 
+        // Stop an ongoing dawn transition if midnight is triggered manually.
+        if (dawnFadeCoroutine != null)
+        {
+            StopCoroutine(dawnFadeCoroutine);
+            dawnFadeCoroutine = null;
+        }
 
         elapsedTime = midnightTime;
-        spawner.elapsed = midnightTime;
+
+        if (spawner)
+            spawner.elapsed = midnightTime;
 
         PauseTimer();
 
@@ -119,30 +193,41 @@ public class GameManager : MonoBehaviour
         Color startA = lightA ? lightA.color : Color.white;
         Color startB = lightB ? lightB.color : Color.white;
 
-        for (float t = 0f; t < midnightFadeDuration; t += Time.deltaTime)
+        float duration = Mathf.Max(0.01f, midnightFadeDuration);
+
+        for (float t = 0f; t < duration; t += Time.deltaTime)
         {
-            float p = t / midnightFadeDuration;
-            if (lightA) lightA.color = Color.Lerp(startA, lightAMidnightColor, p);
-            if (lightB) lightB.color = Color.Lerp(startB, lightBMidnightColor, p);
+            float p = Mathf.Clamp01(t / duration);
+
+            if (lightA)
+                lightA.color = Color.Lerp(startA, lightAMidnightColor, p);
+
+            if (lightB)
+                lightB.color = Color.Lerp(startB, lightBMidnightColor, p);
+
             yield return null;
         }
 
-        rain.Play();
+        if (rain)
+            rain.Play();
 
-        var main = leaves.main;
+        if (leaves)
+        {
+            var main = leaves.main;
+            main.startSpeed = 7f;
 
-        main.startSpeed = 7f;
+            var emission = leaves.emission;
+            emission.rateOverTime = 8f;
+        }
 
-        var emission = leaves.emission;
-        emission.rateOverTime = 8f; 
+        if (lightA)
+            lightA.color = lightAMidnightColor;
 
-
-        if (lightA) lightA.color = lightAMidnightColor;
-        if (lightB) lightB.color = lightBMidnightColor;
+        if (lightB)
+            lightB.color = lightBMidnightColor;
 
         timerRunning = true;
     }
-
 
     public void GameOver()
     {
@@ -152,19 +237,14 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
         StopTimer();
 
-        // Transition to game over music.
         if (MusicManager.Instance != null)
             MusicManager.Instance.PlayGameOverMusic(1, 0);
 
         StartCoroutine(GameOverSequence());
     }
 
-
-
-
     private IEnumerator GameOverSequence()
     {
-        // Start with everything invisible.
         if (gameOverCanvasGroup != null)
             gameOverCanvasGroup.alpha = 0f;
 
@@ -175,30 +255,29 @@ public class GameManager : MonoBehaviour
             gameOverText.color = color;
         }
 
-        // Slowly fade in the canvas during the initial delay.
         Coroutine canvasFader = null;
 
         yield return new WaitForSeconds(1f);
 
         if (gameOverCanvasGroup != null)
         {
-            canvasFader = StartCoroutine(FadeCanvasGroup(gameOverCanvasGroup, 0f,1f,initialDelay * 1.4f));
+            canvasFader = StartCoroutine(
+                FadeCanvasGroup(
+                    gameOverCanvasGroup,
+                    0f,
+                    1f,
+                    initialDelay * 1.4f
+                )
+            );
         }
 
         yield return new WaitForSeconds(initialDelay);
 
-        // Stop the canvas fade.
         if (canvasFader != null)
             StopCoroutine(canvasFader);
 
-        // Force full opacity.
         if (gameOverCanvasGroup != null)
             gameOverCanvasGroup.alpha = 1f;
-        // Instantly force everything to full opacity.
-        if (gameOverCanvasGroup != null)
-            gameOverCanvasGroup.alpha = 1f;
-
-        
 
         if (gameOverText != null)
         {
@@ -207,10 +286,8 @@ public class GameManager : MonoBehaviour
             gameOverText.color = color;
         }
 
-        // Wait before fading out the text.
         yield return new WaitForSeconds(textFadeDelay);
 
-        // Fade the text away.
         if (gameOverText != null)
         {
             yield return StartCoroutine(
@@ -220,8 +297,6 @@ public class GameManager : MonoBehaviour
 
         SceneManager.LoadScene(0);
     }
-
-
 
     private IEnumerator FadeCanvasGroup(
         CanvasGroup group,
