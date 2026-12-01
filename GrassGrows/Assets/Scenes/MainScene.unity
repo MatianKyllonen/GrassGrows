@@ -23888,11 +23888,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: efba3788be373f44aa0f046e14429be0, type: 2}
   - {fileID: 11400000, guid: 8f47735cc8c5ba44199d7261a58b1940, type: 2}
   - {fileID: 11400000, guid: e8e4a5d583d806a4490d2bc06038b994, type: 2}
+  - {fileID: 11400000, guid: 91ad6f77c3c568f42a9e514716f232ce, type: 2}
   selectionUI: {fileID: 2099007316}
   cardUIAnimator: {fileID: 1351643157}
-  commonWeight: 73
-  rareWeight: 25
-  legendaryWeight: 2
+  commonWeight: 77
+  rareWeight: 20
+  legendaryWeight: 3
   testingUpgrades: []
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078

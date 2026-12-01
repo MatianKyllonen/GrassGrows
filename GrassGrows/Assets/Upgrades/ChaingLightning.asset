@@ -19,7 +19,7 @@ MonoBehaviour:
   rarity: 1
   baseJumps: 2
   jumpsPerStack: 1
-  baseDamage: 7
+  baseDamage: 4
   damagePerStack: 3
   baseRange: 3
   rangePerStack: 0.5
