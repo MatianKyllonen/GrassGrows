@@ -16,13 +16,15 @@ public class KnightMovement : EnemyMovement
     public float smokeLifetime = 1.5f;
     public AudioClip smokeSFX;
 
+    protected override bool CanBeKnockedBack => !sprite || sprite.enabled;
+
     private Collider2D[] colliders;
 
     private static readonly Vector2Int[] Jumps =
     {
-        new Vector2Int(1, 2),  new Vector2Int(2, 1),  new Vector2Int(2, -1), new Vector2Int(1, -2),
-        new Vector2Int(-1, -2), new Vector2Int(-2, -1), new Vector2Int(-2, 1), new Vector2Int(-1, 2)
-    };
+            new Vector2Int(1, 2),  new Vector2Int(2, 1),  new Vector2Int(2, -1), new Vector2Int(1, -2),
+            new Vector2Int(-1, -2), new Vector2Int(-2, -1), new Vector2Int(-2, 1), new Vector2Int(-1, 2)
+        };
 
     protected override void Start()
     {
@@ -56,8 +58,14 @@ public class KnightMovement : EnemyMovement
             if (sprite) sprite.color = original;
             if (player.IsDead) yield break;
 
-            // The square could have been taken during the windup
-            if (!CanEnter(landing)) continue;
+            bool shifted = waitShift != Vector2Int.zero;
+            if (shifted) landing += waitShift;   // same L-jump from the new square
+
+            if (!CanEnter(landing))
+            {
+                if (shifted) yield return HopInPlace(0.2f);
+                continue;
+            }
 
             yield return SmokeBlink(landing);
             if (player.IsDead) yield break;

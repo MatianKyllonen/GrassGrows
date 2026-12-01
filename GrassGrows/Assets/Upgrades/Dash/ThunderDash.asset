@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThunderDashUpgrade
   title: Thunder Dash
   description: Dashing releases lightning along its path, damaging and briefly slowing enemies.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 078b142549b8af4418192cf2f743d265, type: 3}
   maxStacks: 3
   rarity: 1
   baseDamage: 5

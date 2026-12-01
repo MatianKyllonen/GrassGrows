@@ -226,9 +226,13 @@ MonoBehaviour:
     m_Bits: 128
   root: {fileID: 6391278837111131097}
   forward: {x: -1, y: 0}
+  forceFullRange: 0
+  knockbackTime: 0.12
+  knockbackPause: 0.1
+  knockbackResistance: 0
   range: 3
   rest: 0.5
-  windup: 0.5
+  windup: 0.6
   cellTime: 0.45
 --- !u!61 &3101173720227060465
 BoxCollider2D:

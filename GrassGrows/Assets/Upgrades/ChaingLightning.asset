@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChainLightningUpgrade
   title: Chain Lightning
   description: Attacks chain lightning to nearby enemies. Stacks increase jumps, damage and range.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d3c324dfa6d8f3e4f970409a0c6ed18c, type: 3}
   maxStacks: 3
   rarity: 1
   baseJumps: 2

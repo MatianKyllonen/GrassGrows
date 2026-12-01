@@ -39,11 +39,23 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     [Header("Knockback")]
     public float knockbackTime = 0.12f;
-
-    private float knockbackStun = 0.10f;
-
+    [Tooltip("Brief freeze after being pushed. The enemy then carries on with whatever it was doing.")]
+    public float knockbackPause = 0.10f;
     [Tooltip("Subtracted from incoming knockback distance. Use for heavy pieces.")]
     public int knockbackResistance = 0;
+
+    private bool knockbackActive;
+    private float knockbackPauseUntil;
+    private int knockbackVersion;
+    private Coroutine knockbackCo;
+    private Vector2Int totalShift;                // all knockback displacement so far
+    protected Vector2Int waitShift;               // displacement that happened during the last Wait()
+
+    protected bool IsKnockedBack =>
+        knockbackActive || Time.time < knockbackPauseUntil;
+
+    // Override to refuse pushes (e.g. while the knight is vanished)
+    protected virtual bool CanBeKnockedBack => true;
 
     private bool hasEnteredBoard;
 
@@ -116,6 +128,9 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
         // Interrupt current movement or attack behaviour.
         StopAllCoroutines();
+        knockbackActive = false;
+        knockbackPauseUntil = 0f;
+        knockbackCo = null;
 
         if (board != null)
         {
@@ -209,7 +224,11 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
             Vector2Int next = cell + direction;
 
             if (!CanEnter(next))
+            {
+                if (i == 0 && waitShift != Vector2Int.zero)
+                    yield return HopInPlace(cellTime);
                 break;
+            }
 
             yield return Move(next, cellTime);
 
@@ -300,101 +319,147 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     public void Knockback(Vector2Int direction, int distance)
     {
-        if (enemy != null && enemy.IsDead)
-            return;
-
-        if (direction == Vector2Int.zero)
-            return;
+        if (enemy != null && enemy.IsDead) return;
+        if (direction == Vector2Int.zero) return;
+        if (!CanBeKnockedBack) return;
 
         distance -= knockbackResistance;
-
-        if (distance <= 0)
-            return;
+        if (distance <= 0) return;
 
         Vector2Int target = cell;
-
         for (int i = 0; i < distance; i++)
         {
             Vector2Int next = target + direction;
-
-            if (next == player.Cell || !CanEnter(next))
-                break;
-
+            if (next == player.Cell || !CanEnter(next)) break;
             target = next;
         }
 
-        // Interrupt movement, attacks, or an active stun.
-        StopAllCoroutines();
+        // Blocked: no movement, but still a brief pause
+        if (target == cell)
+        {
+            knockbackPauseUntil = Mathf.Max(knockbackPauseUntil, Time.time + knockbackPause);
+            return;
+        }
 
-        isStunned = false;
-        stunCoroutine = null;
-        stunUntil = 0f;
+        // Only the previous knockback is replaced. The brain keeps running.
 
-        if (sprite)
-            sprite.color = baseColor;
-
-        ResetAnimation();
-
-        StartCoroutine(KnockbackRoutine(target));
+        totalShift += target - cell;
+        knockbackVersion++;
+        if (knockbackCo != null) StopCoroutine(knockbackCo);
+        knockbackCo = StartCoroutine(KnockbackRoutine(target));
     }
 
     private IEnumerator KnockbackRoutine(Vector2Int target)
     {
+        knockbackActive = true;
+
         Vector3 start = transform.position;
         Vector3 end = board.CellToWorld(target, start.z);
 
         cell = target;
-
-        if (IsInsideBoard(cell))
-            hasEnteredBoard = true;
+        if (IsInsideBoard(cell)) hasEnteredBoard = true;
 
         float duration = Mathf.Max(0.01f, knockbackTime);
-
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
             float e = 1f - (1f - t) * (1f - t);
-
             transform.position = Vector3.Lerp(start, end, e);
-
             yield return null;
         }
 
         transform.position = end;
 
-        yield return new WaitForSeconds(knockbackStun);
+        knockbackActive = false;
+        knockbackPauseUntil = Time.time + knockbackPause;
+        knockbackCo = null;
+    }
 
-        if (enemy == null || !enemy.IsDead)
-            StartCoroutine(Brain());
+    // Like WaitForSeconds, but the clock doesn't run while the enemy is being knocked back
+    protected IEnumerator Wait(float seconds)
+    {
+        Vector2Int startShift = totalShift;
+
+        float t = 0f;
+        while (t < seconds)
+        {
+            if (!IsKnockedBack) t += Time.deltaTime;
+            yield return null;
+        }
+
+        // How far knockback moved us while we were committed to a plan
+        waitShift = totalShift - startShift;
+    }
+
+    // Plays the hop without moving. Used when a displaced step is no longer possible.
+    protected IEnumerator HopInPlace(float duration)
+    {
+        while (IsKnockedBack) yield return null;
+
+        FacePlayer();
+        duration = GetMovementDuration(duration);
+
+        if (root) root.SetTrigger("Hop");
+        yield return new WaitForSeconds(duration);
+        if (root) root.SetTrigger("HopEnd");
     }
 
     // ---------- Normal Movement ----------
 
     protected IEnumerator Move(Vector2Int target, float duration)
     {
-        FacePlayer();
+        Vector2Int step = target - cell;
+        bool waited = false;
 
+        while (IsKnockedBack)
+        {
+            waited = true;
+            yield return null;
+        }
+
+        if (waited)
+        {
+            target = cell + step;   // same one-square step from wherever we were pushed to
+
+            if (!CanEnter(target))
+            {
+                yield return HopInPlace(duration);
+                yield break;
+            }
+        }
+
+        FacePlayer();
         duration = GetMovementDuration(duration);
+
+        int version = knockbackVersion;
 
         Vector3 start = transform.position;
         Vector3 end = board.CellToWorld(target, start.z);
 
         cell = target;
+        if (IsInsideBoard(cell)) hasEnteredBoard = true;
 
-        if (IsInsideBoard(cell))
-            hasEnteredBoard = true;
-
-        if (root)
-            root.SetTrigger("Hop");
+        if (root) root.SetTrigger("Hop");
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
+            // A knockback landed mid-hop: it owns the position now, so this hop ends
+            if (version != knockbackVersion)
+            {
+                if (root) root.SetTrigger("HopEnd");
+                yield break;
+            }
+
             transform.position = Vector3.Lerp(start, end, t);
             yield return null;
         }
 
-        if (root)
-            root.SetTrigger("HopEnd");
+        if (version != knockbackVersion)
+        {
+            if (root) root.SetTrigger("HopEnd");
+            yield break;
+        }
 
+        if (root) root.SetTrigger("HopEnd");
         transform.position = end;
     }
 }

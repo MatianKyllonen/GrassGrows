@@ -20,6 +20,6 @@ MonoBehaviour:
   maxStacks: 1
   rarity: 1
   baseRadius: 1
-  radiusPerStack: 1
+  radiusPerStack: 0
   baseDistance: 1
-  distancePerStack: 0
+  distancePerStack: 1

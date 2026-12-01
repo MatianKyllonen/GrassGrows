@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43810eff4c804c2419ab339799fc4f8f, type: 3}
+  m_Name: HealingFlame
+  m_EditorClassIdentifier: Assembly-CSharp::HealingFlameUpgrade
+  title: Healing Flame
+  description: Healing creates a ring of damaging fire tiles around the player.
+  icon: {fileID: 21300000, guid: 1f3fd58ced67b6b4d8c63de8a606692a, type: 3}
+  maxStacks: 3
+  rarity: 1
+  firePrefab: {fileID: 237527657066440124, guid: 64e0749af0e06134ebcf25109d78e379, type: 3}
+  baseDuration: 2
+  durationPerStack: 0.5
+  baseDamage: 8
+  damagePerStack: 3
+  ringRadius: 1

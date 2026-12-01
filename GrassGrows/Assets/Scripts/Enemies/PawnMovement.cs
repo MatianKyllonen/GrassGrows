@@ -32,18 +32,24 @@ public class PawnMovement : EnemyMovement
             Vector2Int intent = ChooseTarget();
 
             // Blind period: the player may move away, the pawn doesn't re-check
-            yield return new WaitForSeconds(reactionDelay);
+            yield return Wait(reactionDelay);
             if (player.IsDead) yield break;
+
+            // If we were pushed during the delay, keep the same one-square step from the new square
+            bool shifted = waitShift != Vector2Int.zero;
+            if (shifted) intent += waitShift;
 
             if (intent == cell) continue;
 
             bool diagonal = intent.x != cell.x && intent.y != cell.y;
 
-            // Pawns never capture head-on
-            if (!diagonal && intent == player.Cell) continue;
-
-            // Never enter walls or other enemies
-            if (!CanEnter(intent)) continue;
+            // Pawns never capture head-on, and never enter walls or other enemies.
+            // If knockback caused the problem, hop in place instead of skipping the turn.
+            if ((!diagonal && intent == player.Cell) || !CanEnter(intent))
+            {
+                if (shifted) yield return HopInPlace(moveTime);
+                continue;
+            }
 
             yield return Move(intent, moveTime);
 

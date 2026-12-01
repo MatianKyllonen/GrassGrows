@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1119e2d96cb14ef4f9ba0b288a0ef41b, type: 3}
   m_Name: SecondChance
   m_EditorClassIdentifier: Assembly-CSharp::SecondChanceUpgrade
-  title: Second Chance
-  description: Survive one otherwise fatal hit ONCE
-  icon: {fileID: 0}
+  title: Divine Blessing
+  description: Survive one otherwise fatal hit <b>ONCE
+  icon: {fileID: 21300000, guid: c39029a765faa2045aa4c42fc5412d4e, type: 3}
   maxStacks: 1
   rarity: 2

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a86240e5699bde47a94a4cc75ca0bb1, type: 3}
+  m_Name: DashShockwave
+  m_EditorClassIdentifier: Assembly-CSharp::DashShockwaveUpgrade
+  title: Dash Shockwave
+  description: Your dash creates a shockwave at its landing point, knocking nearby enemies away.
+  icon: {fileID: 0}
+  maxStacks: 1
+  rarity: 1
+  baseRadius: 2
+  radiusPerStack: 0
+  baseKnockback: 1
+  knockbackPerStack: 1
+  shockwavePrefab: {fileID: 0}

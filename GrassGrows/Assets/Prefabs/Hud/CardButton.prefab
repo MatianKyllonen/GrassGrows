@@ -585,7 +585,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: The quick brown fox jumps over the lazy dog lorem ipsum ipsum lorem ipsum
+  m_text: "The quick brown fox jumps over the lazy dog lorem \n\nipsum ipsum lorem ipsum"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 783e4f6628bcf6f4196ecca4eb222af5, type: 2}
   m_sharedMaterial: {fileID: -916310160487926896, guid: 783e4f6628bcf6f4196ecca4eb222af5, type: 2}
@@ -627,7 +627,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: -25
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
