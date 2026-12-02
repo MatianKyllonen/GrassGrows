@@ -59,6 +59,7 @@ MonoBehaviour:
   hitFlashDuration: 0.2
   boomEffect: {fileID: 4070262559041053841, guid: 2f7a0823585f88747a334fca287d595e, type: 3}
   damageIndicator: {fileID: 2657388555782773284, guid: 6c3cc27731d7f494cb75ea6754fca02f, type: 3}
+  stunEffect: {fileID: 4649105778864546351, guid: 2203b89dd5c25d346b08a464db77a70d, type: 3}
   hurtSFX: {fileID: 8300000, guid: f345a1aa3dbdda64f92d52cf7fd3bf6c, type: 3}
 --- !u!114 &5196217879019872428
 MonoBehaviour:
@@ -79,6 +80,10 @@ MonoBehaviour:
     m_Bits: 128
   root: {fileID: 423257124606924381}
   forward: {x: -1, y: 0}
+  forceFullRange: 0
+  knockbackTime: 0.12
+  knockbackPause: 0.1
+  knockbackResistance: 0
   stepInterval: 0.4
   moveTime: 0.45
   reactionDelay: 0.35

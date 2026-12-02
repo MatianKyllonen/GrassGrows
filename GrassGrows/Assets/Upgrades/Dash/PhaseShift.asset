@@ -17,5 +17,5 @@ MonoBehaviour:
   icon: {fileID: 0}
   maxStacks: 3
   rarity: 1
-  baseStunDuration: 0.5
-  stunPerStack: 0.15
+  baseStunDuration: 1
+  stunPerStack: 0.25

@@ -206,6 +206,7 @@ MonoBehaviour:
   hitFlashDuration: 0.2
   boomEffect: {fileID: 4070262559041053841, guid: 2f7a0823585f88747a334fca287d595e, type: 3}
   damageIndicator: {fileID: 2657388555782773284, guid: 6c3cc27731d7f494cb75ea6754fca02f, type: 3}
+  stunEffect: {fileID: 4649105778864546351, guid: 2203b89dd5c25d346b08a464db77a70d, type: 3}
   hurtSFX: {fileID: 8300000, guid: f345a1aa3dbdda64f92d52cf7fd3bf6c, type: 3}
 --- !u!114 &4028244956801800990
 MonoBehaviour:

@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections;
 using UnityEngine.Events;
+using Unity.Mathematics;
 
 public class Enemy : MonoBehaviour, IDamageable
 {
@@ -32,6 +33,7 @@ public class Enemy : MonoBehaviour, IDamageable
     [Header("Effects")]
     public GameObject boomEffect;
     public GameObject damageIndicator;
+    public GameObject stunEffect;
 
     [Header("Audio")]
     public AudioClip hurtSFX;
@@ -102,6 +104,9 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (IsDead || movement == null) return;
 
+        GameObject go = Instantiate(stunEffect, transform.position, quaternion.identity);
+        go.transform.parent = gameObject.transform;
+        Destroy(go, duration);
         movement.ApplyStun(duration);
     }
 

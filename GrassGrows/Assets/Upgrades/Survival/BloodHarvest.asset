@@ -20,3 +20,4 @@ MonoBehaviour:
   baseChance: 0.05
   chancePerStack: 0.03
   healAmount: 1
+  regenerationEffect: {fileID: 6308141023330868754, guid: 76f397193a1bc884fb4c4069e8bc149f, type: 3}

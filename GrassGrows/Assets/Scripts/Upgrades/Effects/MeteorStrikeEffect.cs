@@ -5,49 +5,69 @@ using UnityEngine;
 
 public class MeteorStrikeEffect : MonoBehaviour
 {
-    PlayerController player;
-    int required, damage, radius, landedAttacks;
-    GameObject meteor;
+    private PlayerController player;
+
+    private int required;
+    private int damage;
+    private int radius;
+    private int landedAttacks;
+
+    private GameObject meteor;
+
+    private FireTile fireTilePrefab;
+    private float fireDuration;
+    private int fireDamage;
 
     [Header("Meteor Fall")]
-    private float meteorSpawnHeight = 20f;
-    private float meteorFallSpeed = 19f;
-    public float meteorImpactDelay = 0.1f;
+    [SerializeField] private float meteorSpawnHeight = 20f;
+    [SerializeField] private float meteorFallSpeed = 19f;
+    [SerializeField] private float meteorImpactDelay = 0.1f;
 
-    void Awake()
+    private void Awake()
     {
         player = GetComponent<PlayerController>();
     }
 
-    void OnEnable()
+    private void OnEnable()
     {
         if (player)
             player.onAttackLanded += OnAttackLanded;
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
         if (player)
             player.onAttackLanded -= OnAttackLanded;
     }
 
-    public void Configure(int required, int damage, int radius, GameObject meteor)
+    public void Configure(
+        int required,
+        int damage,
+        int radius,
+        GameObject meteor,
+        FireTile fireTilePrefab,
+        float fireDuration,
+        int fireDamage)
     {
-        this.required = required;
+        this.required = Mathf.Max(1, required);
         this.damage = damage;
-        this.radius = radius;
+        this.radius = Mathf.Max(0, radius);
         this.meteor = meteor;
+
+        this.fireTilePrefab = fireTilePrefab;
+        this.fireDuration = fireDuration;
+        this.fireDamage = fireDamage;
     }
 
-    void OnAttackLanded()
+    private void OnAttackLanded()
     {
         if (++landedAttacks < required)
             return;
 
         landedAttacks = 0;
 
-        var all = FindObjectsOfType<Enemy>();
-        var enemies = new List<Enemy>();
+        Enemy[] all = FindObjectsByType<Enemy>();
+        List<Enemy> enemies = new List<Enemy>();
 
         foreach (var enemy in all)
         {
@@ -58,17 +78,14 @@ public class MeteorStrikeEffect : MonoBehaviour
         if (enemies.Count == 0)
             return;
 
-        var target = enemies[Random.Range(0, enemies.Count)];
+        Enemy target = enemies[Random.Range(0, enemies.Count)];
 
         Vector2 targetPosition = target.transform.position;
         Vector2 spawnPosition = targetPosition + Vector2.up * meteorSpawnHeight;
 
         if (meteor)
         {
-            StartCoroutine(FallMeteor(
-                spawnPosition,
-                targetPosition
-            ));
+            StartCoroutine(FallMeteor(spawnPosition, targetPosition));
         }
         else
         {
@@ -76,7 +93,9 @@ public class MeteorStrikeEffect : MonoBehaviour
         }
     }
 
-    IEnumerator FallMeteor(Vector2 spawnPosition, Vector2 targetPosition)
+    private IEnumerator FallMeteor(
+        Vector2 spawnPosition,
+        Vector2 targetPosition)
     {
         GameObject fx = Instantiate(
             meteor,
@@ -84,7 +103,8 @@ public class MeteorStrikeEffect : MonoBehaviour
             Quaternion.identity
         );
 
-        while (fx && Vector2.Distance(fx.transform.position, targetPosition) > 0.05f)
+        while (fx &&
+               Vector2.Distance(fx.transform.position, targetPosition) > 0.05f)
         {
             fx.transform.position = Vector2.MoveTowards(
                 fx.transform.position,
@@ -98,6 +118,7 @@ public class MeteorStrikeEffect : MonoBehaviour
         if (fx)
             fx.transform.position = targetPosition;
 
+        // Meteor impact
         DealMeteorDamage(targetPosition);
 
         if (fx)
@@ -105,17 +126,47 @@ public class MeteorStrikeEffect : MonoBehaviour
             yield return new WaitForSeconds(meteorImpactDelay);
 
             if (fx)
-                Destroy(fx, 0.2f);
+                Destroy(fx);
         }
     }
 
-    void DealMeteorDamage(Vector2 targetPosition)
+    private void DealMeteorDamage(Vector2 targetPosition)
     {
-        UpgradeEffectUtility.DamageArea(
-            player,
-            player.board.WorldToCell(targetPosition),
-            radius,
-            damage
-        );
+        if (!player || !player.board)
+            return;
+
+        Vector2Int center = player.board.WorldToCell(targetPosition);
+
+        // Circular area using grid distance.
+        for (int x = -radius; x <= radius; x++)
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                // Exclude the corner tiles outside the circle.
+                if (x * x + y * y > radius * radius)
+                    continue;
+
+                Vector2Int cell = center + new Vector2Int(x, y);
+
+                // Meteor impact damage
+                UpgradeEffectUtility.DamageCell(
+                    player,
+                    cell,
+                    damage
+                );
+
+                // Spawn or refresh a fire tile on the same cell.
+                if (fireTilePrefab)
+                {
+                    UpgradeEffectUtility.SpawnFireTile(
+                        player,
+                        fireTilePrefab,
+                        cell,
+                        fireDuration,
+                        fireDamage
+                    );
+                }
+            }
+        }
     }
 }
