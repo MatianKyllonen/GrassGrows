@@ -953,6 +953,7 @@ MonoBehaviour:
   settingsPanel: {fileID: 548556454}
   settingsButton: {fileID: 907738332}
   realSettingsButton: {fileID: 2128436968}
+  BeginSFX: {fileID: 8300000, guid: 00acb69e8f8e9524f9c37ac06484ac0b, type: 3}
   audioMixer: {fileID: 24100000, guid: 800345f0c29824840b918f3adef8b84e, type: 2}
   slider: {fileID: 257999958}
   parameterName: MusicVolume
@@ -36996,7 +36997,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4100678274488473028}
+  - component: {fileID: 6921550211028936106}
   - component: {fileID: 6921550211028936105}
+  - component: {fileID: 6921550211028936107}
   m_Layer: 0
   m_Name: Music
   m_TagString: Untagged
@@ -37422,9 +37425,128 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 939650b04c9e7bf488c64194b70b3cea, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.5
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &6921550211028936106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4111945697660585906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99754ceffbf8b5847afafc6b3de65c8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicManager
+  gameplayMusic: {fileID: 6921550211028936105}
+  gameOverMusic: {fileID: 6921550211028936107}
+  normalMusic: {fileID: 8300000, guid: 939650b04c9e7bf488c64194b70b3cea, type: 3}
+  sunSetTrack: {fileID: 0}
+  midnightMusic: {fileID: 0}
+  gameOverTrack: {fileID: 8300000, guid: 00acb69e8f8e9524f9c37ac06484ac0b, type: 3}
+  gameplayVolume: 0.7
+  gameOverVolume: 0
+  fadeOutDuration: 2
+  fadeInDuration: 3
+--- !u!82 &6921550211028936107
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4111945697660585906}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

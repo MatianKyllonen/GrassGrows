@@ -14,6 +14,8 @@ public class MenuManager : MonoBehaviour
     public Button settingsButton;
     public Button realSettingsButton;
 
+    public AudioClip BeginSFX;
+
     [Header("Master / First Mixer")]
     [SerializeField] private AudioMixer audioMixer;
     [SerializeField] private Slider slider;
@@ -105,8 +107,12 @@ public class MenuManager : MonoBehaviour
 
     public IEnumerator StartGameDelay()
     {
+        AudioManager.Instance.PlaySound(BeginSFX, 1f);
+        MusicManager.Instance.PlayGameOverMusic(0.5f, 5f);
+        yield return new WaitForSeconds(0.15f);
+        
         fader.SetTrigger("FadeStart");
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(1.2f);
         SceneManager.LoadScene(1);
     }
 

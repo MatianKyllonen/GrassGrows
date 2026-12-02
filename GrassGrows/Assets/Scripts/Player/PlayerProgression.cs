@@ -122,7 +122,7 @@ public class PlayerProgression : MonoBehaviour
 
         while (XP >= XpToNext)
         {
-            AudioManager.Instance.PlaySound(levelUpSFX, 1f);
+            AudioManager.Instance.PlaySound(levelUpSFX, 0.20f);
 
             XP -= XpToNext;
             Level++;
