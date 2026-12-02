@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BloodHarvest
   m_EditorClassIdentifier: Assembly-CSharp::BloodHarvestUpgrade
   title: Reaper's Scythe
-  description: Killing enemies has a chance to restore health. Stacks Increase chance
+  description: "Killing enemies has a chance to restore health.\n \n<i>Stacks Increase chance"
   icon: {fileID: 21300000, guid: a7bc921889153b745832f8ed62b5a266, type: 3}
   maxStacks: 3
   rarity: 2

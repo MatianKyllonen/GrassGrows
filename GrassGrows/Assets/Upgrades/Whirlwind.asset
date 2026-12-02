@@ -12,13 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a7633b1e4b53ec41954308f0c2478e5, type: 3}
   m_Name: Whirlwind
   m_EditorClassIdentifier: Assembly-CSharp::WhirlwindUpgrade
-  title: Whirlwind
-  description: Your attack hits a wider horizontal area. Extra cells spawn shockwaves and deal reduced damage.
-  icon: {fileID: 0}
+  title: Wind Totem
+  description: "Your attack hits in all 4 directions.\n \nExtra cells spawn whirlwinds"
+  icon: {fileID: 21300000, guid: 2967ddd4ad8e0d246b2a0a18dc42b446, type: 3}
   maxStacks: 3
-  rarity: 1
+  rarity: 2
+  type: 1
   baseWidth: 3
   widthPerStack: 1
+  baseRange: 1
+  rangePerStack: 1
   extraCellDamage: 0.4
   damagePerStack: 0.15
-  shockwavePrefab: {fileID: 2977338935417158601, guid: 58b14a1e19aed9a46bc8a810e9ea26e2, type: 3}
+  shockwavePrefab: {fileID: 2977338935417158601, guid: ece695467910e5b49b58aee76beb6d3c, type: 3}

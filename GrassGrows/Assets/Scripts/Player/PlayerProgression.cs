@@ -36,9 +36,10 @@ public class PlayerProgression : MonoBehaviour
     public Animator cardUIAnimator;
 
     [Header("Rarity Weights")]
-    public float commonWeight = 60f;
+    public float commonWeight = 50f;
     public float rareWeight = 30f;
-    public float legendaryWeight = 10f;
+    public float epicWeight = 15f;
+    public float legendaryWeight = 5f;
 
     [Header("Testing")]
     [Tooltip("Upgrades listed here always show up in the card choices (unless maxed). With more than 3, a random 3 of them appear.")]
@@ -312,9 +313,17 @@ public class PlayerProgression : MonoBehaviour
     {
         switch (r)
         {
-            case Rarity.Rare: return rareWeight;
-            case Rarity.Legendary: return legendaryWeight;
-            default: return commonWeight;
+            case Rarity.Rare:
+                return rareWeight;
+
+            case Rarity.Epic:
+                return epicWeight;
+
+            case Rarity.Legendary:
+                return legendaryWeight;
+
+            default:
+                return commonWeight;
         }
     }
 

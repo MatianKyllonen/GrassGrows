@@ -12,11 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37686050f5de4e94f8d85b36ed14e678, type: 3}
   m_Name: ChaingLightning
   m_EditorClassIdentifier: Assembly-CSharp::ChainLightningUpgrade
-  title: Chain Lightning
-  description: Attacks chain lightning to nearby enemies. Stacks increase jumps, damage and range.
+  title: Channeled Blade
+  description: 'Attacks chain lightning to nearby enemies.
+
+
+    <i>Stacks increase jumps, damage and range.'
   icon: {fileID: 21300000, guid: d3c324dfa6d8f3e4f970409a0c6ed18c, type: 3}
   maxStacks: 3
-  rarity: 1
+  rarity: 2
   baseJumps: 2
   jumpsPerStack: 1
   baseDamage: 4

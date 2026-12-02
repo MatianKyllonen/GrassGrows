@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7633b1e4b53ec41954308f0c2478e5, type: 3}
+  m_Name: VerticalWhirlwind
+  m_EditorClassIdentifier: Assembly-CSharp::WhirlwindUpgrade
+  title: Wind Cross
+  description: "Your attack hits a wider horizontal area. \n\nExtra cells spawn whirlwinds"
+  icon: {fileID: 21300000, guid: a9f7ccbfb532c2c419f7c30df7b509cb, type: 3}
+  maxStacks: 3
+  rarity: 1
+  type: 0
+  baseWidth: 3
+  widthPerStack: 1
+  baseRange: 1
+  rangePerStack: 1
+  extraCellDamage: 0.4
+  damagePerStack: 0.15
+  shockwavePrefab: {fileID: 2977338935417158601, guid: ece695467910e5b49b58aee76beb6d3c, type: 3}

@@ -29,6 +29,7 @@ public class UpgradeSelectionUI : MonoBehaviour
     [Header("Rarity Colors")]
     public Color commonColor = Color.white;
     public Color rareColor = new Color(0.3f, 0.6f, 1f);
+    public Color epicColor = new Color(0.3f, 0.6f, 1f);
     public Color legendaryColor = new Color(1f, 0.75f, 0.2f);
 
     private List<Upgrade> current = new List<Upgrade>();
@@ -59,7 +60,7 @@ public class UpgradeSelectionUI : MonoBehaviour
             }
 
 
-            Color rc = u.rarity == Rarity.Legendary ? legendaryColor: u.rarity == Rarity.Rare ? rareColor: commonColor;
+            Color rc = u.rarity == Rarity.Legendary ? legendaryColor : u.rarity == Rarity.Epic ? epicColor : u.rarity == Rarity.Rare ? rareColor : commonColor;
 
             if (cards[i].rarity) { cards[i].rarity.text = u.rarity.ToString(); cards[i].rarity.color = rc; }
             if (cards[i].frame) cards[i].frame.color = rc;

@@ -19,7 +19,7 @@ MonoBehaviour:
   rarity: 0
   changes:
   - stat: 2
-    amount: 3
+    amount: 2
   - stat: 1
     amount: 7
   autoDescription: 1

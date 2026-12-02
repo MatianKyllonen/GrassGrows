@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: HealShockwave
   m_EditorClassIdentifier: Assembly-CSharp::HealShockwaveUpgrade
   title: Heal Shockwave
-  description: 'After healing push nearby enemies away
-
-'
+  description: After healing push nearby enemies away
   icon: {fileID: -1617412669, guid: 72bd8ccf5f390f04ea64df0336e05068, type: 3}
   maxStacks: 1
   rarity: 1

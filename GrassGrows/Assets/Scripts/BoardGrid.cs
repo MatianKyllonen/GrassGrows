@@ -7,7 +7,6 @@ public class BoardGrid : MonoBehaviour
     public Vector2Int size = new Vector2Int(8, 8);
     public float cellSize = 1f;
 
-    [Tooltip("World position of the CENTER of cell (0,0)")]
     public Vector2 origin = Vector2.zero;
 
     public bool drawGrid = true;
@@ -51,9 +50,7 @@ public class BoardGrid : MonoBehaviour
 
                     if (renderer != null)
                     {
-                        renderer.color = (x + y) % 2 == 0
-                            ? color1
-                            : color2;
+                        renderer.color = (x + y) % 2 == 0 ? color1 : color2;
                     }
                 }
 
@@ -62,18 +59,16 @@ public class BoardGrid : MonoBehaviour
     }
 
 
-    public Vector2Int WorldToCell(Vector2 w) => new Vector2Int(Mathf.RoundToInt((w.x - origin.x) / cellSize), Mathf.RoundToInt((w.y - origin.y) / cellSize));
+    public Vector2Int WorldToCell(Vector2 w)
+    {
+        return new Vector2Int(Mathf.RoundToInt((w.x - origin.x) / cellSize), Mathf.RoundToInt((w.y - origin.y) / cellSize));
+    }
+    public Vector3 CellToWorld(Vector2Int c, float z = 0f)
+    {
+        return new Vector3(origin.x + c.x * cellSize, origin.y + c.y * cellSize, z);
+    }
 
-    public Vector3 CellToWorld(Vector2Int c, float z = 0f) =>
-        new Vector3(
-            origin.x + c.x * cellSize,
-            origin.y + c.y * cellSize,
-            z
-        );
-
-    public bool InBounds(Vector2Int c) =>
-        c.x >= 0 && c.y >= 0 &&
-        c.x < size.x && c.y < size.y;
+    public bool InBounds(Vector2Int c) => c.x >= 0 && c.y >= 0 && c.x < size.x && c.y < size.y;
 
     public bool IsBlocked(Vector2Int c) =>
         !InBounds(c) ||

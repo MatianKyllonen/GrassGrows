@@ -923,7 +923,7 @@ public class PlayerController : MonoBehaviour
                 float travelled = Vector3.Distance(start, transform.position) / board.cellSize;
 
                 while (nextCell <= dashCells &&
-                       travelled >= (nextCell == 0 ? 0.5f : nextCell))
+                    travelled >= (nextCell == 0 ? 0.5f : nextCell))
                 {
                     DashPassCell(from + dashStep * nextCell, dashHit);
                     nextCell++;
