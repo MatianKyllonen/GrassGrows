@@ -420,7 +420,7 @@ MonoBehaviour:
   attackDamage: 10
   attackStartup: 0.12
   attackActive: 0.06
-  attackRecovery: 0.25
+  attackRecovery: 0.3
   attackEffectPrefab: {fileID: 6308141023330868754, guid: 16e1f16200eb0d746b4c07b3343aa800, type: 3}
   maxHealth: 3
   invincibilityTime: 1.2

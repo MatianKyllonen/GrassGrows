@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PhaseShiftUpgrade
   title: Phase Shift
   description: Enemies you pass through during a dash are briefly stunned.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 59e57eae5bafe8f4bb7a88d8d5391d12, type: 3}
   maxStacks: 3
   rarity: 1
   baseStunDuration: 1

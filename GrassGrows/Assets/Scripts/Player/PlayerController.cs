@@ -260,6 +260,16 @@ public class PlayerController : MonoBehaviour
             playerAnimator.SetFloat("HealSpeed", 1f / healHoldTime);
     }
 
+    public void RefreshAttackSpeed()
+    {
+        if (playerAnimator)
+        {
+            playerAnimator.SetFloat("AttackSpeed", 0.43f / attackRecovery);
+
+        }
+    }
+
+
     public void RefreshChargeSpeed()
     {
         if (playerAnimator)
@@ -616,6 +626,18 @@ public class PlayerController : MonoBehaviour
 
         isAttacking = false;
         attackRoutine = null;
+
+        // Holding the attack button automatically starts another swing
+        // as soon as the current swing's recovery has finished.
+        if (attackAction.IsPressed() &&
+            !IsDead &&
+            !isMoving &&
+            !isHealing &&
+            !isCharging &&
+            healActionCooldownLeft <= 0f)
+        {
+            attackRoutine = StartCoroutine(Attack());
+        }
     }
 
     private void HitCell(

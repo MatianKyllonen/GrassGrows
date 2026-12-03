@@ -2159,9 +2159,9 @@ MonoBehaviour:
     m_Bits: 128
   firstSpawnDelay: 2
   startInterval: 5
-  minInterval: 0.1
+  minInterval: 0.3
   rampTime: 720
-  maxAlive: 3
+  maxAlive: 2
   maxAliveIncrease: 1
   maxAliveIncreaseInterval: 50
   maxAliveCap: 25
@@ -23797,13 +23797,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 242321b33c6327149a4da3df91c551c2, type: 2}
   - {fileID: 11400000, guid: 3cd2abfb941bad24fa1e98199dfe3bfa, type: 2}
   - {fileID: 11400000, guid: 844f54245fab5fd4f9300f4ea6e265b4, type: 2}
+  - {fileID: 11400000, guid: 84ce9a3f7fcbc194bb7e4a8101fe1519, type: 2}
   selectionUI: {fileID: 2099007316}
   cardUIAnimator: {fileID: 1351643157}
   commonWeight: 77
   rareWeight: 17
   epicWeight: 5
   legendaryWeight: 1
-  testingUpgrades: []
+  testingUpgrades:
+  - {fileID: 11400000, guid: 916d3acbfe3475e44a691a74aa5d2b7d, type: 2}
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078
 Transform:

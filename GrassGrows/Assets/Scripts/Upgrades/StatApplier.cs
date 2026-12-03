@@ -29,8 +29,8 @@ public static class StatApplier
                 p.RefreshHopSpeed();
                 break;
             case Stat.AttackSpeed:
-                p.attackStartup = Mathf.Clamp(p.attackStartup * cut, 0.03f, 0.5f);
                 p.attackRecovery = Mathf.Clamp(p.attackRecovery * cut, 0.05f, 0.8f);
+                //p.RefreshAttackSpeed();
                 break;
             case Stat.HealHoldTime:
                 p.healHoldTime = Mathf.Max(0.06f, p.healHoldTime * cut);
@@ -42,11 +42,8 @@ public static class StatApplier
         }
     }
 
-    public static bool IsPercent(Stat s) =>
-        s == Stat.DashChargeTime || s == Stat.DashCooldown ||
-        s == Stat.AttackSpeed || s == Stat.StepSpeed || s == Stat.HealHoldTime;
+    public static bool IsPercent(Stat s) => s == Stat.DashChargeTime || s == Stat.DashCooldown || s == Stat.AttackSpeed || s == Stat.StepSpeed || s == Stat.HealHoldTime;
 
-    // Worded so that + is always good: "Dash Charge Speed", not "Dash Charge Time"
     public static string Label(Stat s)
     {
         switch (s)

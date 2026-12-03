@@ -15,7 +15,7 @@ public class MusicManager : MonoBehaviour
     public AudioClip sunSetTrack;
     public AudioClip midnightMusic;
     public AudioClip gameOverTrack;
-    
+
 
     [Header("Volume")]
     [Range(0f, 1f)]
@@ -44,6 +44,8 @@ public class MusicManager : MonoBehaviour
             return;
         }
 
+        PreloadMusic();
+
         if (gameplayMusic != null)
         {
             gameplayMusic.clip = normalMusic;
@@ -58,6 +60,29 @@ public class MusicManager : MonoBehaviour
             gameOverMusic.volume = 0f;
             gameOverMusic.loop = true;
             gameOverMusic.Stop();
+        }
+    }
+
+    private IEnumerator PreloadMusic()
+    {
+        AudioClip[] clips =
+        {
+        normalMusic,
+        sunSetTrack,
+        midnightMusic,
+        gameOverTrack
+    };
+
+        foreach (AudioClip clip in clips)
+        {
+            if (clip == null)
+                continue;
+
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
+
+            while (clip.loadState == AudioDataLoadState.Loading)
+                yield return null;
         }
     }
 

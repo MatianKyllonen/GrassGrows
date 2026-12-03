@@ -12,16 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ceaa01e073b5ba42b1db737052345e9, type: 3}
   m_Name: Chalice
   m_EditorClassIdentifier: Assembly-CSharp::TradeoffUpgrade
-  title: Chalice
+  title: Spicy Chalice
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eaa71d7d5b5fb314ca86ccd98106ee1a, type: 3}
   maxStacks: 3
   rarity: 1
   changes:
   - stat: 4
-    amount: 0.1
+    amount: 0.05
   - stat: 5
-    amount: 0.2
+    amount: 0.1
   - stat: 1
     amount: -3
   autoDescription: 1
