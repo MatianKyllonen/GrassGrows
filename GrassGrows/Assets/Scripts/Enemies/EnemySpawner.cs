@@ -38,6 +38,11 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Maximum possible number of alive enemies")]
     public int maxAliveCap = 15;
 
+    [Header("Boss")]
+    public GameObject kingPrefab;
+    public GameObject guardRookPrefab;
+    public int guardRookCount = 2;
+
     public bool IsMidnight { get; private set; }
 
     [Header("Position")]
@@ -82,7 +87,7 @@ public class EnemySpawner : MonoBehaviour
 
     private IEnumerator SpawnLoop()
     {
-        yield return new WaitForSeconds(firstSpawnDelay);  
+        yield return new WaitForSeconds(firstSpawnDelay);
 
         while (!player.IsDead)
         {
@@ -101,9 +106,9 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    private void TrySpawn()
+    private void TrySpawn(GameObject forced = null)
     {
-        GameObject prefab = PickPrefab();
+        GameObject prefab = forced ? forced : PickPrefab();
         if (!prefab) return;
 
         // Every cell in the ring two squares outside the board.
@@ -177,15 +182,14 @@ public class EnemySpawner : MonoBehaviour
         return null;
     }
 
-    // Called once by GameManager when midnight begins. Put the special behaviour here.
     public void OnMidnight()
     {
         IsMidnight = true;
-        Debug.Log("Midnight started");
 
-        // ideat
-        // - Bossi tai jotai
-        // - hullusti lisää vihollisii
-        // - tosi vahvoja nappuloita
+        if (!kingPrefab) return;
+
+        TrySpawn(kingPrefab);
+        for (int i = 0; i < guardRookCount; i++)
+            TrySpawn(guardRookPrefab);
     }
 }

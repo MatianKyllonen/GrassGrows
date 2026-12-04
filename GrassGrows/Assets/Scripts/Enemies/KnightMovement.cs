@@ -28,8 +28,16 @@ public class KnightMovement : EnemyMovement
 
     protected override void Start()
     {
+        RefreshWindUpSpeed();
         colliders = GetComponentsInChildren<Collider2D>();
         base.Start();
+    }
+
+
+    public void RefreshWindUpSpeed()
+    {
+        if (root && windup > 0f)
+            root.SetFloat("WindUpSpeed", 1f / windup);
     }
 
     protected override IEnumerator Brain()
@@ -53,6 +61,10 @@ public class KnightMovement : EnemyMovement
                 var m = Instantiate(landingMarker, board.CellToWorld(landing, transform.position.z), Quaternion.identity);
                 Destroy(m, windup);
             }
+
+            if (root)
+                root.SetTrigger("WindUp");
+
 
             yield return new WaitForSeconds(windup);
             if (sprite) sprite.color = original;

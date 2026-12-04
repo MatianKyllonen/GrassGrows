@@ -32,6 +32,14 @@ public class SmoothCamera2D : MonoBehaviour
     private float normalVignetteIntensity;
     private float hitFlashTimer;
 
+    [Header("Damage Screen Shake")]
+    public float hitShakeDuration = 0.18f;
+    public float hitShakeMagnitude = 0.12f;
+    public float hitShakeFrequency = 25f;
+
+    private float shakeTimer;
+    private Vector3 shakeOffset;
+
     [Range(0f, 1f)]
     public float healVignetteIntensity = 0.45f;
 
@@ -96,12 +104,54 @@ public class SmoothCamera2D : MonoBehaviour
 
             if (useBounds)
                 exactPosition = ClampToBounds(exactPosition);
-
-            transform.position = exactPosition;
         }
 
         UpdateHealingEffects();
         UpdateHitFlash();
+        UpdateScreenShake();
+
+        transform.position = exactPosition + shakeOffset;
+    }
+
+    private void TriggerHitFlash()
+
+    {
+        hitFlashTimer = hitFlashDuration;
+        shakeTimer = hitShakeDuration;
+    }
+
+    private void UpdateScreenShake()
+    {
+        if (shakeTimer > 0f)
+        {
+            shakeTimer -= Time.deltaTime;
+
+            float progress = Mathf.Clamp01(
+                shakeTimer / hitShakeDuration
+            );
+
+            float strength = hitShakeMagnitude * progress;
+
+            float x = Mathf.PerlinNoise(
+                Time.time * hitShakeFrequency,
+                0f
+            ) * 2f - 1f;
+
+            float y = Mathf.PerlinNoise(
+                0f,
+                Time.time * hitShakeFrequency
+            ) * 2f - 1f;
+
+            shakeOffset = new Vector3(
+                x * strength,
+                y * strength,
+                0f
+            );
+        }
+        else
+        {
+            shakeOffset = Vector3.zero;
+        }
     }
 
     // ---------- Healing Vignette ----------
@@ -204,11 +254,6 @@ public class SmoothCamera2D : MonoBehaviour
     {
         if (player != null)
             player.onHit.RemoveListener(TriggerHitFlash);
-    }
-
-    private void TriggerHitFlash()
-    {
-        hitFlashTimer = hitFlashDuration;
     }
 
     private void UpdateHitFlash()

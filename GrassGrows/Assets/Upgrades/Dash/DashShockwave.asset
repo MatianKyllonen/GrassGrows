@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: DashShockwave
   m_EditorClassIdentifier: Assembly-CSharp::DashShockwaveUpgrade
   title: Dash Shockwave
-  description: Your dash creates a shockwave at its landing point, knocking nearby enemies away.
-  icon: {fileID: 0}
+  description: Your dash creates a shockwave at its landing point, knocking nearby enemies away
+  icon: {fileID: 21300000, guid: 0288badec852235429be1ff068497061, type: 3}
   maxStacks: 1
-  rarity: 1
+  rarity: 0
   baseRadius: 2
   radiusPerStack: 0
   baseKnockback: 1
   knockbackPerStack: 1
-  shockwavePrefab: {fileID: 0}
+  shockwavePrefab: {fileID: 4649105778864546351, guid: 9469e039a27c96c4e912c8a73a6e407a, type: 3}

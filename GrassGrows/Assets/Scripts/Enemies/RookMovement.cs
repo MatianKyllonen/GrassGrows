@@ -13,6 +13,7 @@ public class RookMovement : EnemyMovement
     protected override void Start()
     {
         RefreshHopSpeed();
+        RefreshWindUpSpeed();
         base.Start();
     }
 
@@ -20,6 +21,12 @@ public class RookMovement : EnemyMovement
     {
         if (root && cellTime > 0f)
             root.SetFloat("HopSpeed", 0.3f / cellTime);
+    }
+
+    public void RefreshWindUpSpeed()
+    {
+        if (root && windup > 0f)
+            root.SetFloat("WindUpSpeed", 1f / windup);
     }
 
     protected override IEnumerator Brain()
@@ -44,12 +51,17 @@ public class RookMovement : EnemyMovement
             // Telegraph the committed move.
             Color originalColor = sprite ? sprite.color : Color.white;
             if (sprite) sprite.color = Color.red;
+
+            if (root)
+                root.SetTrigger("WindUp");
+
             yield return new WaitForSeconds(windup);
             if (sprite) sprite.color = originalColor;
 
             yield return Charge(direction, steps, cellTime);
         }
     }
+
 
     private Vector2Int PickDirection()
     {

@@ -23,6 +23,33 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
     private static readonly List<EnemyMovement> all =
         new List<EnemyMovement>();
 
+    public Vector2Int Cell => cell;
+    public static IReadOnlyList<EnemyMovement> All => all;
+
+    // Slides this piece to a square, claiming it immediately
+    public void SlideTo(Vector2Int target, float duration)
+    {
+        StartCoroutine(Slide(target, duration));
+    }
+
+    protected IEnumerator Slide(Vector2Int target, float duration)
+    {
+        Vector3 start = transform.position;
+        Vector3 end = board.CellToWorld(target, start.z);
+
+        cell = target;
+        if (IsInsideBoard(cell)) hasEnteredBoard = true;
+
+        duration = Mathf.Max(0.01f, duration);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
+        {
+            float e = t * t * (3f - 2f * t);
+            transform.position = Vector3.Lerp(start, end, e);
+            yield return null;
+        }
+        transform.position = end;
+    }
+
     protected virtual void OnEnable()
     {
         all.Add(this);
@@ -174,8 +201,22 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
     {
         if (root == null) return;
 
+        // Rebind() resets every parameter to its default, so remember the floats
+        // (HopSpeed, WindUpSpeed, ChargeSpeed...) and put them back afterwards.
+        var parameters = root.parameters;
+        var floats = new float[parameters.Length];
+        sprite.color = Color.white;
+
+        for (int i = 0; i < parameters.Length; i++)
+            if (parameters[i].type == AnimatorControllerParameterType.Float)
+                floats[i] = root.GetFloat(parameters[i].nameHash);
+
         root.Rebind();
         root.Update(0f);
+
+        for (int i = 0; i < parameters.Length; i++)
+            if (parameters[i].type == AnimatorControllerParameterType.Float)
+                root.SetFloat(parameters[i].nameHash, floats[i]);
     }
 
     // ---------- Planning ----------
@@ -213,12 +254,12 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     // ---------- Charge ----------
 
-    protected IEnumerator Charge(
-        Vector2Int direction,
-        int steps,
-        float cellTime
-    )
+    // singleHop: the hop animation plays once at normal speed for the whole charge,
+    // instead of restarting on every square.
+    protected IEnumerator Charge(Vector2Int direction, int steps, float cellTime, bool singleHop = false)
     {
+        bool hopping = false;
+
         for (int i = 0; i < steps; i++)
         {
             Vector2Int next = cell + direction;
@@ -230,7 +271,17 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
                 break;
             }
 
-            yield return Move(next, cellTime);
+            if (singleHop && !hopping)
+            {
+                hopping = true;
+                if (root)
+                {
+                    root.ResetTrigger("HopEnd");
+                    root.SetTrigger("Hop");
+                }
+            }
+
+            yield return Move(next, cellTime, !singleHop);
 
             if (player.Cell == cell)
             {
@@ -239,8 +290,13 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
             }
 
             if (player.IsDead)
+            {
+                if (hopping && root) root.SetTrigger("HopEnd");
                 yield break;
+            }
         }
+
+        if (hopping && root) root.SetTrigger("HopEnd");
     }
 
     // ---------- Direction ----------
@@ -405,7 +461,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     // ---------- Normal Movement ----------
 
-    protected IEnumerator Move(Vector2Int target, float duration)
+    protected IEnumerator Move(Vector2Int target, float duration, bool playHop = true)
     {
         Vector2Int step = target - cell;
         bool waited = false;
@@ -438,14 +494,14 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
         cell = target;
         if (IsInsideBoard(cell)) hasEnteredBoard = true;
 
-        if (root) root.SetTrigger("Hop");
+        if (root && playHop) root.SetTrigger("Hop");
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
             // A knockback landed mid-hop: it owns the position now, so this hop ends
             if (version != knockbackVersion)
             {
-                if (root) root.SetTrigger("HopEnd");
+                if (root && playHop) root.SetTrigger("HopEnd");
                 yield break;
             }
 
@@ -455,7 +511,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
         if (version != knockbackVersion)
         {
-            if (root) root.SetTrigger("HopEnd");
+            if (root && playHop) root.SetTrigger("HopEnd");
             yield break;
         }
 

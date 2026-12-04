@@ -186,9 +186,6 @@ public class GameManager : MonoBehaviour
             MusicManager.Instance.PlayMidnightMusic(6.5f, 0.0f);
 
         StartCoroutine(FadeLights());
-
-        if (spawner)
-            spawner.OnMidnight();
     }
 
     private IEnumerator FadeLights()
@@ -230,6 +227,9 @@ public class GameManager : MonoBehaviour
             lightB.color = lightBMidnightColor;
 
         timerRunning = true;
+
+        if (spawner)
+            spawner.OnMidnight();
     }
 
     public void GameOver()

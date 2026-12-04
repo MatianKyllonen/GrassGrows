@@ -17,7 +17,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public static event System.Action<Enemy> AnyEnemyDied;
 
-    private int health;
+    public int health;
     private SpriteRenderer spriteRenderer;
     private EnemyMovement movement;
 
@@ -104,9 +104,13 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (IsDead || movement == null) return;
 
-        GameObject go = Instantiate(stunEffect, transform.position, quaternion.identity);
-        go.transform.parent = gameObject.transform;
-        Destroy(go, duration);
+        if (stunEffect)
+        {
+            GameObject go = Instantiate(stunEffect, transform.position, Quaternion.identity);
+            go.transform.SetParent(transform);
+            Destroy(go, duration);
+        }
+
         movement.ApplyStun(duration);
     }
 
