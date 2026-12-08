@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37686050f5de4e94f8d85b36ed14e678, type: 3}
   m_Name: ChaingLightning
   m_EditorClassIdentifier: Assembly-CSharp::ChainLightningUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Channeled Blade
   description: 'Attacks chain lightning to nearby enemies
 
@@ -27,3 +29,4 @@ MonoBehaviour:
   baseRange: 3
   rangePerStack: 0.5
   lightningVisual: {fileID: 4649105778864546351, guid: ab3747bde38ef504ea063ac7c7502d2c, type: 3}
+  lightningSFX: {fileID: 8300000, guid: f4ec1f555ec26744498fcc4a9550b2b7, type: 3}

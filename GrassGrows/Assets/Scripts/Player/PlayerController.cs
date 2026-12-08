@@ -52,6 +52,8 @@ public class PlayerController : MonoBehaviour
     private bool isCharging;
     private float chargeHeld;
 
+    public AudioManager audioManager;
+
     [Header("Dash Flash")]
     public float readyPulseSpeed = 5f;
 
@@ -137,6 +139,8 @@ public class PlayerController : MonoBehaviour
     public AudioClip dashSlashSFX;
     public AudioClip slashSFX;
     public AudioClip healSFX;
+    public AudioClip hurtSFX;
+
 
     // ---------- Public state ----------
 
@@ -324,6 +328,8 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         Cell = board.WorldToCell(transform.position);
+
+        audioManager = AudioManager.Instance;
 
         transform.position = board.CellToWorld(
             Cell,
@@ -1123,6 +1129,9 @@ public class PlayerController : MonoBehaviour
         if (IsDead || IsDashing || IsInvincible)
             return;
 
+
+        AudioManager.Instance.PlaySound(hurtSFX, 1f);
+
         // Temporary health absorbs the hit before normal health is affected.
         if (TryAbsorbWithTempHealth())
             return;
@@ -1136,7 +1145,6 @@ public class PlayerController : MonoBehaviour
         }
 
         Health--;
-
         CancelCharge();
         CancelAttack();
         CancelHeal();

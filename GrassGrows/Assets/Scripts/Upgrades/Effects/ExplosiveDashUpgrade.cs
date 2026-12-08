@@ -4,10 +4,19 @@ public class ExplosiveDashUpgrade : Upgrade
 {
     public int baseDamage = 2, damagePerStack = 1, baseRadius = 1, radiusPerStack = 0;
     public GameObject explosionPrefab;
+
+    public AudioClip explosionSFX;
     public override void Apply(PlayerController p, int stack)
     {
-        var fx = p.GetComponent<ExplosiveDashEffect>() ?? p.gameObject.AddComponent<ExplosiveDashEffect>();
-        fx.Configure(baseDamage + (stack - 1) * damagePerStack, baseRadius + (stack - 1) * radiusPerStack, explosionPrefab);
+        var fx = p.GetComponent<ExplosiveDashEffect>()
+            ?? p.gameObject.AddComponent<ExplosiveDashEffect>();
+
+        fx.Configure(
+            baseDamage + (stack - 1) * damagePerStack,
+            baseRadius + (stack - 1) * radiusPerStack,
+            explosionPrefab,
+            explosionSFX
+        );
     }
 
 }

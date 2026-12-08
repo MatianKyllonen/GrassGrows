@@ -492,6 +492,7 @@ MonoBehaviour:
   dashSlashSFX: {fileID: 8300000, guid: a2afb07f4b4bdb14a9574ea46119f2e9, type: 3}
   slashSFX: {fileID: 8300000, guid: 72fb789e245055c47b7675fdd92847f2, type: 3}
   healSFX: {fileID: 8300000, guid: d6c1775815ed9d548993f697cb24a9cb, type: 3}
+  hurtSFX: {fileID: 8300000, guid: f936ca940c642b147838927b89634b60, type: 3}
   allowOverheal: 0
 --- !u!61 &5232501228608823360
 BoxCollider2D:

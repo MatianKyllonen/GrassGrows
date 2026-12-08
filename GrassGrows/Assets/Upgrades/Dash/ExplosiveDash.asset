@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf29cb32b77ff904ea7403a94b341c07, type: 3}
   m_Name: ExplosiveDash
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveDashUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Dynamite
   description: Your dash ends in an explosion.
   icon: {fileID: 21300000, guid: 656ae695dcb9cc746916bda8730b5034, type: 3}
@@ -22,3 +24,4 @@ MonoBehaviour:
   baseRadius: 1
   radiusPerStack: 0
   explosionPrefab: {fileID: 6308141023330868754, guid: cb7d348874078fb48a71ab3bd5bc3fbb, type: 3}
+  explosionSFX: {fileID: 8300000, guid: 91b575ca48cf00748aba3e926cf8a514, type: 3}

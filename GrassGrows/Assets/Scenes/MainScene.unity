@@ -24359,14 +24359,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d541d6443ea37f54c8ed00e81e69d9c6, type: 2}
   - {fileID: 11400000, guid: d92af4bf30a0304488d033de3d07c1e7, type: 2}
   - {fileID: 11400000, guid: 54b2c314012d6e347bee45e087caecbb, type: 2}
-  - {fileID: 11400000, guid: 068bfd4f9e5f5be4dac1ff60095d72fa, type: 2}
   - {fileID: 11400000, guid: aa1877e45ef8ec44cacaef99c07bbd3b, type: 2}
+  - {fileID: 11400000, guid: 844f54245fab5fd4f9300f4ea6e265b4, type: 2}
+  - {fileID: 11400000, guid: 3cd2abfb941bad24fa1e98199dfe3bfa, type: 2}
+  - {fileID: 11400000, guid: 242321b33c6327149a4da3df91c551c2, type: 2}
   - {fileID: 11400000, guid: 5a00cf1117b218d4a9d143df2c42bce2, type: 2}
-  - {fileID: 11400000, guid: 09b8aee319518224fa6b63c9d044e4d4, type: 2}
-  - {fileID: 11400000, guid: 1ce1976a54a5aa145b9252ebd3a07666, type: 2}
   - {fileID: 11400000, guid: 5a46323283a27f148990dd8ede9200cf, type: 2}
   - {fileID: 11400000, guid: b63add6cb345b0043bcb798228e5ca07, type: 2}
-  - {fileID: 11400000, guid: 5aec6864ca5f9a44fa3ba401a65560c0, type: 2}
+  - {fileID: 11400000, guid: 1ce1976a54a5aa145b9252ebd3a07666, type: 2}
   - {fileID: 11400000, guid: 6e7a816887e0a3347b0568cbd9c8c74a, type: 2}
   - {fileID: 11400000, guid: b6aff5a925bc5454c99a75d1e772297e, type: 2}
   - {fileID: 11400000, guid: efba3788be373f44aa0f046e14429be0, type: 2}
@@ -24383,9 +24383,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ddd1f6a2929b4cc4ca08a73d5e845c26, type: 2}
   - {fileID: 11400000, guid: ec68a418cbf8b7a4d8a3eb5fae5dac9c, type: 2}
   - {fileID: 11400000, guid: ca306ee57633b4a4aacf6fad290642bc, type: 2}
-  - {fileID: 11400000, guid: 242321b33c6327149a4da3df91c551c2, type: 2}
-  - {fileID: 11400000, guid: 3cd2abfb941bad24fa1e98199dfe3bfa, type: 2}
-  - {fileID: 11400000, guid: 844f54245fab5fd4f9300f4ea6e265b4, type: 2}
+  - {fileID: 11400000, guid: 09b8aee319518224fa6b63c9d044e4d4, type: 2}
+  - {fileID: 11400000, guid: 068bfd4f9e5f5be4dac1ff60095d72fa, type: 2}
+  - {fileID: 11400000, guid: 5aec6864ca5f9a44fa3ba401a65560c0, type: 2}
   - {fileID: 11400000, guid: 84ce9a3f7fcbc194bb7e4a8101fe1519, type: 2}
   - {fileID: 11400000, guid: bbf0b9346fccf084eb86fc886dba5953, type: 2}
   - {fileID: 11400000, guid: 4f1d944bb119489498b8535d60c7f220, type: 2}
@@ -24407,7 +24407,7 @@ MonoBehaviour:
   rareWeight: 30
   epicWeight: 9
   legendaryWeight: 1
-  repeatChance: 0.4
+  repeatChance: 0.3
   testingUpgrades: []
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078

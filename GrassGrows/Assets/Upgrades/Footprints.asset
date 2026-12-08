@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f4be91a739e6ae47bdadc2938b252ae, type: 3}
   m_Name: Footprints
   m_EditorClassIdentifier: Assembly-CSharp::FootprintsUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Fiery Footprints
   description: Your steps leave faint flames behind you.
   icon: {fileID: -2126905874, guid: 34ab699baba503240969ae62078b3625, type: 3}
@@ -21,4 +23,4 @@ MonoBehaviour:
   baseDuration: 1.5
   durationPerStack: 0.5
   baseDamage: 2
-  damageEvery: 2
+  damageEvery: 1

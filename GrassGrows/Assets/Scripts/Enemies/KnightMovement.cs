@@ -15,6 +15,7 @@ public class KnightMovement : EnemyMovement
     public GameObject landingMarker;    // optional telegraph on the landing square
     public float smokeLifetime = 1.5f;
     public AudioClip smokeSFX;
+    
 
     protected override bool CanBeKnockedBack => !sprite || sprite.enabled;
 
@@ -158,6 +159,6 @@ public class KnightMovement : EnemyMovement
             Destroy(go, smokeLifetime);
         }
         if (smokeSFX && AudioManager.Instance)
-            AudioManager.Instance.PlaySound(smokeSFX, 0.4f);
+            AudioManager.Instance.PlaySound(smokeSFX, 0.1f);
     }
 }

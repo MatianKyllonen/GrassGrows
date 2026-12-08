@@ -111,10 +111,12 @@ MonoBehaviour:
   onDeath:
     m_PersistentCalls:
       m_Calls: []
+  health: 0
   hitFlashDuration: 0.2
   boomEffect: {fileID: 4070262559041053841, guid: 2f7a0823585f88747a334fca287d595e, type: 3}
   damageIndicator: {fileID: 2657388555782773284, guid: 6c3cc27731d7f494cb75ea6754fca02f, type: 3}
   stunEffect: {fileID: 4649105778864546351, guid: 2203b89dd5c25d346b08a464db77a70d, type: 3}
+  pinMovementMultiplier: 0.75
   hurtSFX: {fileID: 8300000, guid: f345a1aa3dbdda64f92d52cf7fd3bf6c, type: 3}
 --- !u!114 &277567842349703500
 MonoBehaviour:
@@ -146,7 +148,7 @@ MonoBehaviour:
   smokePrefab: {fileID: 6308141023330868754, guid: 052c4873b9a37f84bad08b7816f04f63, type: 3}
   landingMarker: {fileID: 4817156984358368870, guid: 0115ab8c7ba4fa34e85acca339ce83ad, type: 3}
   smokeLifetime: 0.5
-  smokeSFX: {fileID: 0}
+  smokeSFX: {fileID: 8300000, guid: ef66f8c3d3f33f744bb65b561ed8af01, type: 3}
 --- !u!61 &3101173720227060465
 BoxCollider2D:
   m_ObjectHideFlags: 0

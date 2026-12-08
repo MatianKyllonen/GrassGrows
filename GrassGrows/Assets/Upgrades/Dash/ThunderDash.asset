@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7808cda55d21a69428fb0f949b1390b8, type: 3}
   m_Name: ThunderDash
   m_EditorClassIdentifier: Assembly-CSharp::ThunderDashUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Thunder Dash
   description: 'Dashing releases lightning, damaging and briefly slowing enemies
 
@@ -24,3 +26,4 @@ MonoBehaviour:
   damagePerStack: 3
   debuffDuration: 2
   lightningVisual: {fileID: 4649105778864546351, guid: ab3747bde38ef504ea063ac7c7502d2c, type: 3}
+  lightningSFX: {fileID: 8300000, guid: f4ec1f555ec26744498fcc4a9550b2b7, type: 3}
