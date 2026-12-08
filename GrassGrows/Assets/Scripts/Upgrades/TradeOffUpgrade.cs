@@ -43,4 +43,12 @@ public class TradeoffUpgrade : Upgrade
         if (!string.IsNullOrEmpty(description)) sb.Append('\n').Append(description);
         return sb.ToString();
     }
+
+    public override bool IsAvailable(PlayerController p)
+    {
+        if (!p.GetComponent<BloodPactEffect>()) return true;
+        foreach (var c in changes)
+            if (c.stat == Stat.MaxHealth && c.amount > 0) return false;
+        return true;
+    }
 }

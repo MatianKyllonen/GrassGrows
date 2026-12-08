@@ -14,6 +14,7 @@ public class PlayerProgression : MonoBehaviour
     public Slider xpSlider;
     public int baseXpToLevel = 30;
     public int xpGrowthPerLevel = 15;
+    public float xpMultiplier = 1f;   // Scholar
     public UnityEvent<int> onLevelChanged;
 
     [Header("XP Slider Animation")]
@@ -40,6 +41,11 @@ public class PlayerProgression : MonoBehaviour
     public float rareWeight = 30f;
     public float epicWeight = 15f;
     public float legendaryWeight = 5f;
+
+    [Header("Repeat Bias")]
+    [Range(0f, 1f)]
+    [Tooltip("Chance that a rolled rarity offers a card you already own (with stacks left). Once per rarity per level-up.")]
+    public float repeatChance = 0.5f;
 
     [Header("Testing")]
     [Tooltip("Upgrades listed here always show up in the card choices (unless maxed). With more than 3, a random 3 of them appear.")]
@@ -116,13 +122,17 @@ public class PlayerProgression : MonoBehaviour
     {
         if (player.IsDead) return;
 
+        amount = Mathf.Max(1, Mathf.RoundToInt(amount * xpMultiplier));
+
+        // Actually add the gained XP.
         XP += amount;
 
         bool leveledUp = false;
 
         while (XP >= XpToNext)
         {
-            AudioManager.Instance.PlaySound(levelUpSFX, 0.20f);
+            if (AudioManager.Instance && levelUpSFX)
+                AudioManager.Instance.PlaySound(levelUpSFX, 0.20f);
 
             XP -= XpToNext;
             Level++;
@@ -267,7 +277,7 @@ public class PlayerProgression : MonoBehaviour
         // 1. Testing upgrades come first: up to 3, chosen at random if there are more
         var forced = new List<Upgrade>();
         foreach (var u in testingUpgrades)
-            if (u && Stacks(u) < u.maxStacks && !forced.Contains(u))
+            if (u && Stacks(u) < u.maxStacks && u.IsAvailable(player) && !forced.Contains(u))
                 forced.Add(u);
 
         while (picks.Count < 3 && forced.Count > 0)
@@ -277,15 +287,18 @@ public class PlayerProgression : MonoBehaviour
             forced.RemoveAt(i);
         }
 
-        // 2. Fill the remaining slots from the normal pool, rolling a rarity for each slot
+        // 2. Fill the remaining slots from the normal pool
         var options = new List<Upgrade>();
         foreach (var u in upgradePool)
-            if (u && Stacks(u) < u.maxStacks && !picks.Contains(u) && !options.Contains(u))
+            if (u && Stacks(u) < u.maxStacks && u.IsAvailable(player) && !picks.Contains(u) && !options.Contains(u))
                 options.Add(u);
+
+        // Rarities whose repeat roll has already landed on this screen
+        var repeatUsed = new HashSet<Rarity>();
 
         while (picks.Count < 3 && options.Count > 0)
         {
-            var u = PickByRarity(options);
+            var u = PickCard(options, repeatUsed);
             picks.Add(u);
             options.Remove(u);
         }
@@ -328,7 +341,30 @@ public class PlayerProgression : MonoBehaviour
     }
 
     // Rolls a rarity (only among rarities that still have cards), then picks a random card of it
-    private Upgrade PickByRarity(List<Upgrade> options)
+    // Rolls a rarity, then picks a card of that rarity
+    private Upgrade PickCard(List<Upgrade> options, HashSet<Rarity> repeatUsed)
+    {
+        Rarity rarity = RollRarity(options);
+        var matches = options.FindAll(u => u.rarity == rarity);
+
+        // Cards you already own that still have stacks left (options never contains maxed cards)
+        if (!repeatUsed.Contains(rarity))
+        {
+            var owned = matches.FindAll(u => Stacks(u) > 0);
+
+            if (owned.Count > 0 && Random.value < repeatChance)
+            {
+                repeatUsed.Add(rarity);   // landed: this rarity won't roll again on this screen
+                return owned[Random.Range(0, owned.Count)];
+            }
+        }
+
+        // Missed (or not eligible): any card of the rarity, which can still be one you own
+        return matches[Random.Range(0, matches.Count)];
+    }
+
+    // Weighted roll among rarities that still have cards
+    private Rarity RollRarity(List<Upgrade> options)
     {
         var available = new List<Rarity>();
         float total = 0f;
@@ -340,24 +376,17 @@ public class PlayerProgression : MonoBehaviour
             total += WeightOf(r);
         }
 
-        Rarity chosen = available[available.Count - 1];
+        if (total <= 0f)
+            return available[Random.Range(0, available.Count)];
 
-        if (total > 0f)
+        float roll = Random.Range(0f, total);
+        foreach (var r in available)
         {
-            float roll = Random.Range(0f, total);
-            foreach (var r in available)
-            {
-                roll -= WeightOf(r);
-                if (roll <= 0f) { chosen = r; break; }
-            }
-        }
-        else
-        {
-            chosen = available[Random.Range(0, available.Count)];
+            roll -= WeightOf(r);
+            if (roll <= 0f) return r;
         }
 
-        var matches = options.FindAll(u => u.rarity == chosen);
-        return matches[Random.Range(0, matches.Count)];
+        return available[available.Count - 1];
     }
 
     public int CostFromFraction(float fraction) =>
@@ -371,6 +400,11 @@ public class PlayerProgression : MonoBehaviour
         Refresh();
 
         return true;
+    }
+
+    public bool HasUpgrade(Upgrade upgrade)
+    {
+        return upgrade && Stacks(upgrade) > 0;
     }
 
     private void Choose(Upgrade u)

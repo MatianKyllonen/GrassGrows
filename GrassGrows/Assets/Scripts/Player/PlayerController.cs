@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,6 +20,12 @@ public class PlayerController : MonoBehaviour
     public float stepTime = 0.10f;
     public float stepCooldown = 0.03f;
     public float hopClipLength = 0.3f;
+    [Tooltip("Fastest a step can ever be, no matter how many speed bonuses stack")]
+    public float minStepTime = 0.05f;
+
+    [Header("Speed Debug (read only, updates live)")]
+    [SerializeField] private float effectiveStepTimeDebug;
+    [SerializeField] private float speedMultiplierDebug = 1f;
 
     [Header("Dash")]
     public float dashChargeTime = 1.5f;
@@ -97,7 +102,7 @@ public class PlayerController : MonoBehaviour
     public int healKnockbackRadius = 0;     // shockwave reach in squares around the player
 
     [Tooltip("Cooldown after each completed heal")]
-    public float healActionCooldown = 0.1f;
+    public float healActionCooldown = 0.5f;
 
     private float healActionCooldownLeft;
 
@@ -159,6 +164,89 @@ public class PlayerController : MonoBehaviour
     private bool isAttacking;
     private Coroutine attackRoutine;
     private bool attackHitThisSwing;
+
+    // ---------- Upgrade hooks ----------
+
+    public event System.Action<Vector2Int, Vector2Int> onStepFinished;   // normal steps only
+    public event System.Action<int> onHealOverflow;                      // healing that didn't fit (Overheal)
+
+    // Set by the Overheal upgrade: lets you heal at full health, the extra becomes temporary health
+    public bool allowOverheal;
+
+    // After a heal completes, J must be released before the next heal can start
+    private bool mustReleaseHeal;
+
+    public bool IsCharging => isCharging;
+    public void RefreshDashCooldown() => dashCooldownLeft = 0f;
+
+    // ---------- Speed modifiers (Momentum, Adrenaline) ----------
+    // Each modifier multiplies on top of stepTime. 1.5 = 50% faster.
+
+    private readonly Dictionary<object, float> speedMods = new Dictionary<object, float>();
+
+    public float SpeedMultiplier
+    {
+        get
+        {
+            float m = 1f;
+
+            foreach (float mod in speedMods.Values)
+                m *= mod;
+
+            return Mathf.Max(0.1f, m);
+        }
+    }
+
+    public float EffectiveStepTime =>
+        Mathf.Max(stepTime / SpeedMultiplier, Mathf.Min(minStepTime, stepTime));
+
+    public void SetSpeedModifier(object key, float multiplier)
+    {
+        if (Mathf.Approximately(multiplier, 1f))
+            speedMods.Remove(key);
+        else
+            speedMods[key] = multiplier;
+
+        RefreshHopSpeed();
+        UpdateSpeedDebug();
+    }
+
+    private void UpdateSpeedDebug()
+    {
+        effectiveStepTimeDebug = EffectiveStepTime;
+        speedMultiplierDebug = SpeedMultiplier;
+    }
+
+    // ---------- Healing helpers ----------
+
+    // Shared by CompleteHeal and RestoreHealth. Healing that doesn't fit goes to onHealOverflow.
+    private void ApplyHeal(int amount)
+    {
+        int before = Health;
+        Health = Mathf.Min(maxHealth, Health + amount);
+
+        int overflow = before + amount - Health;
+        if (overflow > 0) onHealOverflow?.Invoke(overflow);
+    }
+
+    // A hit is soaked by temporary health first. Returns true if it was absorbed.
+    private bool TryAbsorbWithTempHealth()
+    {
+        if (!TryGetComponent<TemporaryHealth>(out var temp) || !temp.Absorb())
+            return false;
+
+        CancelCharge();
+        CancelAttack();
+        CancelHeal();
+
+        attackBufferLeft = 0f;
+        dashBufferLeft = 0f;
+        dashQueued = false;
+
+        onHit?.Invoke();
+        StartCoroutine(Invincibility());
+        return true;
+    }
 
     // ---------- Initialization ----------
 
@@ -246,18 +334,19 @@ public class PlayerController : MonoBehaviour
 
         RefreshHopSpeed();
         RefreshChargeSpeed();
+        UpdateSpeedDebug();
     }
 
     public void RefreshHopSpeed()
     {
         if (root)
-            root.SetFloat("HopSpeed", hopClipLength / stepTime);
+            root.SetFloat("HopSpeed", hopClipLength / EffectiveStepTime);
     }
 
     public void RefreshHealSpeed()
     {
         if (playerAnimator)
-            playerAnimator.SetFloat("HealSpeed", 1f / healHoldTime);
+            playerAnimator.SetFloat("HealSpeed", 0.99f / healHoldTime);
     }
 
     public void RefreshAttackSpeed()
@@ -292,7 +381,8 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.G))
             Die();
 
-
+        // Keeps the Inspector values honest even when stepTime changes from a stat card
+        UpdateSpeedDebug();
 
         if (Time.timeScale == 0f) return;
         if (IsDead) return;
@@ -374,15 +464,16 @@ public class PlayerController : MonoBehaviour
 
         // ---- Heal ----
 
+        if (mustReleaseHeal)
+        {
+            if (!healAction.IsPressed())
+                mustReleaseHeal = false;
+        }
+
         if (isHealing)
         {
             if (playerAnimator)
-            {
-
                 playerAnimator.SetBool("isHealing", true);
-            }
-
-
 
             // Clear buffered actions while healing.
             attackBufferLeft = 0f;
@@ -395,22 +486,24 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                // Wait before starting the next heal charge.
-                if (healActionCooldownLeft > 0f)
-                    return;
-
-                // Every heal requires a fresh full charge.
                 healHeld += Time.deltaTime;
 
                 if (healHeld >= healHoldTime)
+                {
                     CompleteHeal();
+
+                    // Require a fresh button press for the next heal.
+                    mustReleaseHeal = true;
+                }
 
                 return;
             }
         }
-        else if (!isCharging && healAction.IsPressed() && CanHeal())
+        else if (!mustReleaseHeal &&
+                 !isCharging &&
+                 healAction.IsPressed() &&
+                 CanHeal())
         {
-            // Don't start a heal during the post-heal cooldown.
             if (healActionCooldownLeft > 0f)
                 return;
 
@@ -505,53 +598,66 @@ public class PlayerController : MonoBehaviour
             )
             : int.MaxValue;
 
+    // With Overheal you may heal at full health (the extra becomes temporary health)
     private bool CanHeal() =>
         !IsDead &&
-        Health < maxHealth &&
+        (Health < maxHealth || allowOverheal) &&
         PlayerProgression.Instance != null &&
         PlayerProgression.Instance.XP >= HealCost;
 
     private void CompleteHeal()
     {
-        if (PlayerProgression.Instance.TrySpendXP(HealCost))
-        {
-            AudioManager.Instance.PlaySound(healSFX, 1f);
-
-            if (healEffectPrefab)
-            {
-                GameObject effect = Instantiate(healEffectPrefab, transform.position, Quaternion.identity);
-                Destroy(effect, 1.5f);
-            }
-
-            Health = Mathf.Min(
-                maxHealth,
-                Health + healAmount
-            );
-
-            onHealthChanged?.Invoke(Health, maxHealth);
-            onHealed?.Invoke();
-            HealShockwave();
-
-            // Start a fresh charge for the next heal.
-            healHeld = 0f;
-
-            // Briefly lock all player actions.
-            healActionCooldownLeft = healActionCooldown;
-
-            // Stop if no more healing is possible.
-            if (!CanHeal())
-                CancelHeal();
-        }
-        else
+        if (!PlayerProgression.Instance ||
+            !PlayerProgression.Instance.TrySpendXP(HealCost))
         {
             CancelHeal();
+            return;
+        }
+
+        AudioManager.Instance.PlaySound(healSFX, 1f);
+
+        if (healEffectPrefab)
+        {
+            GameObject effect = Instantiate(
+                healEffectPrefab,
+                transform.position,
+                Quaternion.identity
+            );
+
+            Destroy(effect, 1.5f);
+        }
+
+        // Anything that doesn't fit is reported through onHealOverflow (Overheal)
+        ApplyHeal(healAmount);
+
+        onHealthChanged?.Invoke(Health, maxHealth);
+        onHealed?.Invoke();
+        HealShockwave();
+
+        // End this heal successfully. Do not call CancelHeal.
+        isHealing = false;
+        healHeld = 0f;
+
+        // Prevent other actions briefly after healing.
+        healActionCooldownLeft = healActionCooldown;
+
+        if (playerAnimator)
+        {
+            playerAnimator.ResetTrigger("CancelHeal");
+            playerAnimator.SetBool("isHealing", false);
+            playerAnimator.SetTrigger("HealDone");
         }
     }
 
-    private void CancelHeal()
+    private void CancelHeal(bool animatorCancel = true)
     {
         if (playerAnimator)
+        {
             playerAnimator.SetBool("isHealing", false);
+
+            if (animatorCancel)
+                playerAnimator.SetTrigger("CancelHeal");
+        }
 
         isHealing = false;
         healHeld = 0f;
@@ -657,6 +763,7 @@ public class PlayerController : MonoBehaviour
         {
             if (alreadyHit.Add(h) && h.TryGetComponent<IDamageable>(out var d))
             {
+                // Damage modifiers (Last Stand, Fork) are applied inside Enemy.Hit
                 d.Hit(transform.position, attackDamage);
                 attackHitThisSwing = true;
                 if (h.TryGetComponent<Enemy>(out var enemy))
@@ -843,7 +950,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         StartCoroutine(
-            MoveTo(target, stepTime, false)
+            MoveTo(target, EffectiveStepTime, false)
         );
     }
 
@@ -968,12 +1075,16 @@ public class PlayerController : MonoBehaviour
         }
 
         if (!dash)
+        {
             root.SetTrigger("HopEnd");
+            onStepFinished?.Invoke(from, target);
+        }
 
         IsDashing = false;
         isMoving = false;
 
-        stepCooldownLeft = stepCooldown;
+        // The gap between steps speeds up with the bonus too, otherwise it eats the gain
+        stepCooldownLeft = stepCooldown / SpeedMultiplier;
     }
 
     // ---------- Dash attack ----------
@@ -990,6 +1101,7 @@ public class PlayerController : MonoBehaviour
 
         foreach (var h in hits)
         {
+            // Damage modifiers (Last Stand, Fork) are applied inside Enemy.Hit
             if (alreadyHit.Add(h) && h.TryGetComponent<IDamageable>(out var d))
                 d.Hit(transform.position, dashDamage);
         }
@@ -1009,6 +1121,10 @@ public class PlayerController : MonoBehaviour
     public void TakeHit()
     {
         if (IsDead || IsDashing || IsInvincible)
+            return;
+
+        // Temporary health absorbs the hit before normal health is affected.
+        if (TryAbsorbWithTempHealth())
             return;
 
         if (Health <= 1 && onBeforeFatalHit != null && onBeforeFatalHit.Invoke())
@@ -1044,9 +1160,13 @@ public class PlayerController : MonoBehaviour
 
     public void RestoreHealth(int amount)
     {
-        if (IsDead || amount <= 0 || Health >= maxHealth) return;
-        Health = Mathf.Min(maxHealth, Health + amount);
-        onHealthChanged?.Invoke(Health, maxHealth);
+        if (IsDead || amount <= 0) return;
+
+        int before = Health;
+        ApplyHeal(amount);
+
+        if (Health != before)
+            onHealthChanged?.Invoke(Health, maxHealth);
     }
 
     public void SetHealthAfterSecondChance(int value)
@@ -1106,8 +1226,6 @@ public class PlayerController : MonoBehaviour
 
         if (sprite)
             sprite.enabled = true;
-
-
 
         playerAnimator.SetTrigger("Die");
 

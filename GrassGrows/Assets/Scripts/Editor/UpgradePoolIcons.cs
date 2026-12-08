@@ -1,7 +1,7 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
-using UnityEngine.SceneManagement;
 
 [InitializeOnLoad]
 public static class UpgradePoolIcons
@@ -21,7 +21,6 @@ public static class UpgradePoolIcons
     private static void DrawUpgradeIcon(string guid, Rect rect)
     {
         string path = AssetDatabase.GUIDToAssetPath(guid);
-
         Upgrade upgrade = AssetDatabase.LoadAssetAtPath<Upgrade>(path);
 
         if (!upgrade)
@@ -29,6 +28,7 @@ public static class UpgradePoolIcons
 
         bool inPool = false;
         bool inTesting = false;
+        int poolOccurrences = 0;
 
         PlayerProgression[] progressions =
             Resources.FindObjectsOfTypeAll<PlayerProgression>();
@@ -42,14 +42,22 @@ public static class UpgradePoolIcons
             if (!progression.gameObject.scene.IsValid())
                 continue;
 
-            if (progression.upgradePool != null &&
-                System.Array.Exists(progression.upgradePool, u => u == upgrade))
+            if (progression.upgradePool != null)
             {
-                inPool = true;
+                foreach (var u in progression.upgradePool)
+                {
+                    if (u == upgrade)
+                    {
+                        inPool = true;
+                        poolOccurrences++;
+                    }
+                }
             }
 
             if (progression.testingUpgrades != null &&
-                System.Array.Exists(progression.testingUpgrades, u => u == upgrade))
+                System.Array.Exists(
+                    progression.testingUpgrades,
+                    u => u == upgrade))
             {
                 inTesting = true;
             }
@@ -58,7 +66,9 @@ public static class UpgradePoolIcons
         if (!inPool && !inTesting)
             return;
 
-        float size = 16f;
+        bool duplicate = poolOccurrences > 1;
+
+        float size = 18f;
 
         Rect badge = new Rect(
             rect.xMax - size - 2f,
@@ -67,11 +77,26 @@ public static class UpgradePoolIcons
             size
         );
 
-        Color color = inPool && inTesting
-            ? new Color(0.65f, 0.35f, 0.9f)
-            : inTesting
-                ? new Color(0.2f, 0.55f, 1f)
-                : new Color(0.2f, 0.75f, 0.35f);
+        Color color;
+        string label;
+
+        if (duplicate)
+        {
+            color = new Color(0.9f, 0.15f, 0.15f);
+            label = poolOccurrences.ToString();
+        }
+        else
+        {
+            color = inPool && inTesting
+                ? new Color(0.65f, 0.35f, 0.9f)
+                : inTesting
+                    ? new Color(0.2f, 0.55f, 1f)
+                    : new Color(0.2f, 0.75f, 0.35f);
+
+            label = inPool && inTesting
+                ? "B"
+                : inTesting ? "T" : "P";
+        }
 
         EditorGUI.DrawRect(badge, color);
 
@@ -82,10 +107,6 @@ public static class UpgradePoolIcons
             normal = { textColor = Color.white }
         };
 
-        GUI.Label(
-            badge,
-            inPool && inTesting ? "B" : inTesting ? "T" : "P",
-            style
-        );
+        GUI.Label(badge, label, style);
     }
 }

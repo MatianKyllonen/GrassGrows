@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad25d924dccee3418d014bc82a2431a, type: 3}
+  m_Name: Pin
+  m_EditorClassIdentifier: Assembly-CSharp::PinUpgrade
+  title: Pin
+  description: 'Your attacks stun enemies in place for a moment.
+
+
+    <i>Stacks incrase stun time'
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 1
+  baseDuration: 0.15
+  durationPerStack: 0.1

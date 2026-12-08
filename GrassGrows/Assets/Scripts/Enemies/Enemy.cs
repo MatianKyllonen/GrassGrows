@@ -1,8 +1,7 @@
 
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 using UnityEngine.Events;
-using Unity.Mathematics;
 
 public class Enemy : MonoBehaviour, IDamageable
 {
@@ -15,9 +14,13 @@ public class Enemy : MonoBehaviour, IDamageable
     public UnityEvent onHit;
     public UnityEvent onDeath;
 
+    // Events used by upgrade effects.
     public static event System.Action<Enemy> AnyEnemyDied;
+    public static event System.Action<Enemy, int> AnyEnemyHit;
+    public static event System.Action<Enemy, int> AnyEnemyOverkilled;
 
     public int health;
+
     private SpriteRenderer spriteRenderer;
     private EnemyMovement movement;
 
@@ -35,6 +38,11 @@ public class Enemy : MonoBehaviour, IDamageable
     public GameObject damageIndicator;
     public GameObject stunEffect;
 
+    [Header("Pin")]
+    [Tooltip("Movement multiplier while pinned. 0.75 = 75% movement speed.")]
+    [Range(0.1f, 1f)]
+    public float pinMovementMultiplier = 0.75f;
+
     [Header("Audio")]
     public AudioClip hurtSFX;
 
@@ -48,13 +56,24 @@ public class Enemy : MonoBehaviour, IDamageable
         propertyBlock = new MaterialPropertyBlock();
     }
 
+    // ---------- Damage ----------
+
     public void Hit(Vector2 from, int damage)
     {
-        if (health <= 0) return;
+        if (IsDead || damage <= 0)
+            return;
+
+        int previousHealth = health;
+
+        // Calculate excess damage before reducing health.
+        int excessDamage = Mathf.Max(0, damage - previousHealth);
 
         health -= damage;
 
-        // Damage indicator
+        // Notify upgrade effects that this enemy was hit.
+        AnyEnemyHit?.Invoke(this, damage);
+
+        // Damage indicator.
         if (damageIndicator)
         {
             GameObject indicator = Instantiate(
@@ -70,7 +89,7 @@ public class Enemy : MonoBehaviour, IDamageable
                 damageText.SetDamageText(damage, "-");
         }
 
-        // Hurt sound
+        // Hurt sound.
         if (hurtSFX && AudioManager.Instance)
         {
             AudioManager.Instance.PlaySound(hurtSFX, 0.5f);
@@ -78,7 +97,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         onHit?.Invoke();
 
-        // Hit flash
+        // Hit flash.
         if (spriteRenderer != null)
         {
             if (flashCoroutine != null)
@@ -87,31 +106,51 @@ public class Enemy : MonoBehaviour, IDamageable
             flashCoroutine = StartCoroutine(HitFlash());
         }
 
+        // Death and overkill.
         if (health <= 0)
-            Die();
+        {
+            Die(excessDamage);
+        }
     }
 
     // ---------- Status Effects ----------
 
     public void ApplySlow(float slowAmount, float duration)
     {
-        if (IsDead || movement == null) return;
+        if (IsDead || movement == null)
+            return;
 
         movement.ApplySlow(slowAmount, duration);
     }
 
     public void ApplyStun(float duration)
     {
-        if (IsDead || movement == null) return;
+        if (IsDead || movement == null)
+            return;
 
         if (stunEffect)
         {
-            GameObject go = Instantiate(stunEffect, transform.position, Quaternion.identity);
+            GameObject go = Instantiate(
+                stunEffect,
+                transform.position,
+                Quaternion.identity
+            );
+
             go.transform.SetParent(transform);
             Destroy(go, duration);
         }
 
         movement.ApplyStun(duration);
+    }
+
+    // Pin is a weaker movement slow than a full stun.
+    // The multiplier is configurable in the Inspector.
+    public void ApplyPin(float duration)
+    {
+        if (IsDead || movement == null || duration <= 0f)
+            return;
+
+        movement.ApplySlow(pinMovementMultiplier, duration);
     }
 
     // ---------- Hit Flash ----------
@@ -141,8 +180,11 @@ public class Enemy : MonoBehaviour, IDamageable
 
     // ---------- Death ----------
 
-    private void Die()
+    private void Die(int excessDamage)
     {
+        if (IsDead == false)
+            return;
+
         if (boomEffect)
         {
             GameObject boom = Instantiate(
@@ -158,7 +200,14 @@ public class Enemy : MonoBehaviour, IDamageable
             PlayerProgression.Instance.AddXP(xpValue);
 
         onDeath?.Invoke();
+
         AnyEnemyDied?.Invoke(this);
+
+        // Notify Overkill after the normal death event.
+        if (excessDamage > 0)
+        {
+            AnyEnemyOverkilled?.Invoke(this, excessDamage);
+        }
 
         Destroy(gameObject);
     }

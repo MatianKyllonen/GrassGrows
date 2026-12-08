@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class Upgrade : ScriptableObject
@@ -9,6 +10,45 @@ public abstract class Upgrade : ScriptableObject
         Rare,
         Epic,
         Legendary
+    }
+
+    [Header("Upgrade Requirements")]
+    [Tooltip("Upgrades that must be collected before this upgrade can appear.")]
+    public List<Upgrade> requiredUpgrades = new List<Upgrade>();
+
+    [Tooltip("If enabled, only one upgrade in the requirements list needs to be collected. Otherwise, all are required.")]
+    public bool RequireAny = false;
+
+    public virtual bool IsAvailable(PlayerController player)
+    {
+        if (requiredUpgrades == null || requiredUpgrades.Count == 0)
+            return true;
+
+        PlayerProgression progression = PlayerProgression.Instance;
+
+        if (!progression)
+            return false;
+
+        if (RequireAny)
+        {
+            foreach (Upgrade required in requiredUpgrades)
+            {
+                if (required && progression.HasUpgrade(required))
+                    return true;
+            }
+
+            return false;
+        }
+        else
+        {
+            foreach (Upgrade required in requiredUpgrades)
+            {
+                if (!required || !progression.HasUpgrade(required))
+                    return false;
+            }
+
+            return true;
+        }
     }
 
     public string title = "Upgrade";

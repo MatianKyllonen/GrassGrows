@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e12391f322a16fb42bff7da94d3ccba2, type: 3}
+  m_Name: Checkmate
+  m_EditorClassIdentifier: Assembly-CSharp::CheckmateUpgrade
+  title: Checkmate
+  description: 'Your last attack marks an enemy.
+
+    Killing it with a dash causes an explosion and refreshes your dash.'
+  icon: {fileID: 21300000, guid: 5702d1d2ee04a544497e1cbff9b092ee, type: 3}
+  maxStacks: 3
+  rarity: 3
+  baseDamage: 20
+  damagePerStack: 10
+  radiusUpgradeAt: 3
+  markPrefab: {fileID: 580593521926967443, guid: 65019a4990ab5e040a06595e96e4ddb1, type: 3}
+  explosionPrefab: {fileID: 6308141023330868754, guid: cb7d348874078fb48a71ab3bd5bc3fbb, type: 3}

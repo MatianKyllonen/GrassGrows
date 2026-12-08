@@ -17,6 +17,14 @@ public class PlayerHealthBar : MonoBehaviour
     public float shakeDuration = 0.3f;
     public float shakeStrength = 8f;
 
+    [Header("Second Chance")]
+    public Sprite normalHeartSprite;
+    public Sprite goldenHeartSprite;
+
+    private PlayerController player;
+    private SecondChanceEffect secondChance;
+    private bool lastGoldenState;
+
     private readonly List<Image> allPips = new List<Image>();
     private readonly Dictionary<Image, Coroutine> effects = new Dictionary<Image, Coroutine>();
     private readonly Dictionary<Image, Vector2> basePositions = new Dictionary<Image, Vector2>();
@@ -33,6 +41,9 @@ public class PlayerHealthBar : MonoBehaviour
         container = transform as RectTransform;
         gridLayout = GetComponent<GridLayoutGroup>();
 
+        if (!normalHeartSprite && pips.Length > 0 && pips[0])
+            normalHeartSprite = pips[0].sprite;
+
         foreach (Image pip in pips)
         {
             if (pip == null) continue;
@@ -44,11 +55,130 @@ public class PlayerHealthBar : MonoBehaviour
 
     private void Start()
     {
-        var player = GameManager.instance.player;
+        player = GameManager.instance.player;
 
         player.onHealthChanged.AddListener(SetHealth);
 
+        secondChance = player.GetComponent<SecondChanceEffect>();
+
         SetHealth(player.Health, player.maxHealth);
+
+        UpdateSecondChanceVisual(true);
+    }
+
+    private void Update()
+    {
+        if (!player)
+            return;
+
+        // The upgrade can be added dynamically during gameplay.
+        SecondChanceEffect current =
+            player.GetComponent<SecondChanceEffect>();
+
+        if (current != secondChance)
+        {
+            secondChance = current;
+            UpdateSecondChanceVisual(false);
+        }
+        else
+        {
+            UpdateSecondChanceVisual(false);
+        }
+    }
+
+    private void UpdateSecondChanceVisual(bool forceUpdate)
+    {
+        if (allPips.Count == 0 || !allPips[0])
+            return;
+
+        bool golden = secondChance != null &&
+                      secondChance.IsAvailable;
+
+        if (!forceUpdate && golden == lastGoldenState)
+            return;
+
+        bool lostGoldenHeart = !forceUpdate &&
+                               lastGoldenState &&
+                               !golden;
+
+        lastGoldenState = golden;
+
+        allPips[0].sprite = golden
+            ? goldenHeartSprite
+            : normalHeartSprite;
+
+        if (lostGoldenHeart)
+            PlayGoldenHeartLostEffect(allPips[0]);
+    }
+
+    private void PlayGoldenHeartLostEffect(Image pip)
+    {
+        if (effects.TryGetValue(pip, out Coroutine runningEffect))
+        {
+            StopCoroutine(runningEffect);
+
+            if (basePositions.TryGetValue(pip, out Vector2 originalPosition))
+                pip.rectTransform.anchoredPosition = originalPosition;
+        }
+        else
+        {
+            basePositions[pip] = pip.rectTransform.anchoredPosition;
+        }
+
+        effects[pip] = StartCoroutine(GoldenHeartLostEffect(pip));
+    }
+
+    private IEnumerator GoldenHeartLostEffect(Image pip)
+    {
+        RectTransform rt = pip.rectTransform;
+        Vector2 basePos = basePositions[pip];
+
+        Color normalColor = ColorFor(0);
+        Color flashColor = Color.yellow;
+
+        float duration = Mathf.Max(flashDuration, shakeDuration);
+
+        if (duration <= 0f)
+        {
+            pip.color = normalColor;
+            rt.anchoredPosition = basePos;
+            effects.Remove(pip);
+            yield break;
+        }
+
+        float timer = 0f;
+
+        while (timer < duration)
+        {
+            timer += Time.unscaledDeltaTime;
+
+            // Shake, just like losing a normal heart.
+            if (timer < shakeDuration)
+            {
+                float falloff = 1f - timer / shakeDuration;
+
+                rt.anchoredPosition =
+                    basePos + Random.insideUnitCircle * shakeStrength * falloff;
+            }
+            else
+            {
+                rt.anchoredPosition = basePos;
+            }
+
+            // Flash yellow instead of white.
+            float flash = timer < flashDuration
+                ? 1f - timer / flashDuration
+                : 0f;
+
+            pip.color = Color.Lerp(normalColor, flashColor, flash);
+
+            yield return null;
+        }
+
+        rt.anchoredPosition = basePos;
+        pip.color = normalColor;
+
+        effects.Remove(pip);
     }
 
     private void OnDestroy()

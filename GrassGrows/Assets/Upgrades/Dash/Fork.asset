@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a60bc7e20c288f4f806c306c8378a4e, type: 3}
+  m_Name: Fork
+  m_EditorClassIdentifier: Assembly-CSharp::ForkUpgrade
+  title: Fork
+  description: 'A dash that hits 2 or more enemies deals bonus damage to each
+
+
+    <I>Stacks increase damage'
+  icon: {fileID: 21300000, guid: 30d3d184db56aa642b2af6a3ea355f21, type: 3}
+  maxStacks: 3
+  rarity: 1
+  baseMultiplier: 1.25
+  multiplierPerStack: 0.15

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4be91a739e6ae47bdadc2938b252ae, type: 3}
+  m_Name: Footprints
+  m_EditorClassIdentifier: Assembly-CSharp::FootprintsUpgrade
+  title: Fiery Footprints
+  description: Your steps leave faint flames behind you.
+  icon: {fileID: -2126905874, guid: 34ab699baba503240969ae62078b3625, type: 3}
+  maxStacks: 3
+  rarity: 0
+  firePrefab: {fileID: 237527657066440124, guid: c8767288b513d50478b5469f608a3219, type: 3}
+  baseDuration: 1.5
+  durationPerStack: 0.5
+  baseDamage: 2
+  damageEvery: 2

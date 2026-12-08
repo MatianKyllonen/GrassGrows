@@ -1,15 +1,42 @@
+
 using UnityEngine;
+
 public class SecondChanceEffect : MonoBehaviour
 {
-    PlayerController player; bool used;
-    void Awake(){player=GetComponent<PlayerController>();}
-    void OnEnable(){if(player) player.onBeforeFatalHit += PreventFatalHit;}
-    void OnDisable(){if(player) player.onBeforeFatalHit -= PreventFatalHit;}
-    bool PreventFatalHit()
+    private PlayerController player;
+    private bool used;
+
+    public bool IsAvailable => !used;
+
+    private void Awake()
     {
-        if(used) return false;
-        used=true;
+        player = GetComponent<PlayerController>();
+    }
+
+    private void OnEnable()
+    {
+        if (!player)
+            player = GetComponent<PlayerController>();
+
+        if (player)
+            player.onBeforeFatalHit += PreventFatalHit;
+    }
+
+    private void OnDisable()
+    {
+        if (player)
+            player.onBeforeFatalHit -= PreventFatalHit;
+    }
+
+    private bool PreventFatalHit()
+    {
+        if (used)
+            return false;
+
+        used = true;
+
         player.SetHealthAfterSecondChance(1);
+
         return true;
     }
 }

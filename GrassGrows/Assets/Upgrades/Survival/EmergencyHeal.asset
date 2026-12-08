@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d18869a24d9c0fd48b4405c4e81b8d44, type: 3}
+  m_Name: EmergencyHeal
+  m_EditorClassIdentifier: Assembly-CSharp::EmergencyHealUpgrade
+  title: Emergency Heal
+  description: 'When health drops to 25% or below, heal for 1
+
+    (Once per level)
+
+
+    <i>stacks Increase treshold by 5%'
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 2
+  baseThreshold: 0.25
+  thresholdPerStack: 0.05
+  healAmount: 1
+  healEffect: {fileID: 6308141023330868754, guid: 76f397193a1bc884fb4c4069e8bc149f, type: 3}

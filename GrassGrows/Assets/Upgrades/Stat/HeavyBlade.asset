@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 534ea70ff377a9d41882cdc720eed484, type: 3}
   m_Name: HeavyBlade
   m_EditorClassIdentifier: Assembly-CSharp::StatUpgrade
-  title: Attack Speed
+  title: Attack Damage
   description: Increases attack damage
   icon: {fileID: 21300000, guid: 5f8051a7d049c70468f4ea6aee7bda57, type: 3}
   maxStacks: 5

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f576ceb013cd86d4b91b66baad11f360, type: 3}
+  m_Name: ChargedPulse
+  m_EditorClassIdentifier: Assembly-CSharp::ChargedPulseUpgrade
+  title: Charged Pulse
+  description: While charging a dash, you pulse damage to adjacent enemies.
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 1
+  baseInterval: 1
+  intervalReductionPerStack: 0.1
+  minInterval: 0.25
+  baseDamage: 3
+  damageEvery: 1
+  pulseVisual: {fileID: 4649105778864546351, guid: 901a84b549702344192ccc16ba6cade0, type: 3}

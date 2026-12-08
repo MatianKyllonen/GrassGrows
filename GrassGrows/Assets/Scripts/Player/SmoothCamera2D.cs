@@ -40,6 +40,11 @@ public class SmoothCamera2D : MonoBehaviour
     private float shakeTimer;
     private Vector3 shakeOffset;
 
+    // Current shake settings
+    private float currentShakeDuration;
+    private float currentShakeMagnitude;
+    private float currentShakeFrequency;
+
     [Range(0f, 1f)]
     public float healVignetteIntensity = 0.45f;
 
@@ -72,14 +77,12 @@ public class SmoothCamera2D : MonoBehaviour
             volume.profile.TryGet(out chromaticAberration);
 
             if (chromaticAberration != null)
-                normalChromaticIntensity = chromaticAberration.intensity.value;
+                normalChromaticIntensity =
+                    chromaticAberration.intensity.value;
 
             if (vignette != null)
                 normalVignetteIntensity = vignette.intensity.value;
         }
-
-
-
     }
 
     private void LateUpdate()
@@ -113,11 +116,37 @@ public class SmoothCamera2D : MonoBehaviour
         transform.position = exactPosition + shakeOffset;
     }
 
-    private void TriggerHitFlash()
+    // ---------- Custom Screen Shake ----------
 
+    public void ShakeCamera(
+        float duration,
+        float magnitude,
+        float frequency = 25f)
+    {
+        if (duration <= 0f || magnitude <= 0f)
+            return;
+
+        currentShakeDuration = duration;
+        currentShakeMagnitude = magnitude;
+        currentShakeFrequency = frequency;
+
+        shakeTimer = duration;
+    }
+
+    // Uses the default damage shake settings.
+    public void ShakeCamera()
+    {
+        ShakeCamera(
+            hitShakeDuration,
+            hitShakeMagnitude,
+            hitShakeFrequency
+        );
+    }
+
+    private void TriggerHitFlash()
     {
         hitFlashTimer = hitFlashDuration;
-        shakeTimer = hitShakeDuration;
+        ShakeCamera();
     }
 
     private void UpdateScreenShake()
@@ -126,20 +155,20 @@ public class SmoothCamera2D : MonoBehaviour
         {
             shakeTimer -= Time.deltaTime;
 
-            float progress = Mathf.Clamp01(
-                shakeTimer / hitShakeDuration
-            );
+            float progress = currentShakeDuration > 0f
+                ? Mathf.Clamp01(shakeTimer / currentShakeDuration)
+                : 0f;
 
-            float strength = hitShakeMagnitude * progress;
+            float strength = currentShakeMagnitude * progress;
 
             float x = Mathf.PerlinNoise(
-                Time.time * hitShakeFrequency,
+                Time.time * currentShakeFrequency,
                 0f
             ) * 2f - 1f;
 
             float y = Mathf.PerlinNoise(
                 0f,
-                Time.time * hitShakeFrequency
+                Time.time * currentShakeFrequency
             ) * 2f - 1f;
 
             shakeOffset = new Vector3(
@@ -225,7 +254,8 @@ public class SmoothCamera2D : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (!useBounds) return;
+        if (!useBounds)
+            return;
 
         Gizmos.color = Color.green;
 
@@ -244,6 +274,8 @@ public class SmoothCamera2D : MonoBehaviour
         Gizmos.DrawWireCube(center, size);
     }
 
+    // ---------- Events ----------
+
     private void OnEnable()
     {
         if (player != null)
@@ -255,6 +287,8 @@ public class SmoothCamera2D : MonoBehaviour
         if (player != null)
             player.onHit.RemoveListener(TriggerHitFlash);
     }
+
+    // ---------- Hit Flash ----------
 
     private void UpdateHitFlash()
     {
@@ -275,7 +309,7 @@ public class SmoothCamera2D : MonoBehaviour
             );
         }
 
-        // Vignette: calculate from the current healing intensity.
+        // Vignette
         if (vignette != null)
         {
             float healingIntensity = normalVignetteIntensity;
