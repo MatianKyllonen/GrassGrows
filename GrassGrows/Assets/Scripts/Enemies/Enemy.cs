@@ -143,16 +143,6 @@ public class Enemy : MonoBehaviour, IDamageable
         movement.ApplyStun(duration);
     }
 
-    // Pin is a weaker movement slow than a full stun.
-    // The multiplier is configurable in the Inspector.
-    public void ApplyPin(float duration)
-    {
-        if (IsDead || movement == null || duration <= 0f)
-            return;
-
-        movement.ApplySlow(pinMovementMultiplier, duration);
-    }
-
     // ---------- Hit Flash ----------
 
     private IEnumerator HitFlash()

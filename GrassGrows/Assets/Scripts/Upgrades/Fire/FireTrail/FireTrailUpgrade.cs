@@ -6,15 +6,14 @@ public class FireTrailUpgrade : Upgrade
     public FireTile firePrefab;
     public float baseDuration = 2f;
     public float durationPerStack = 1f;
-    public int baseDamage = 1;
 
     public override void Apply(PlayerController p, int stack)
     {
         var fx = p.GetComponent<FireTrailEffect>();
         if (!fx) fx = p.gameObject.AddComponent<FireTrailEffect>();
 
+        FireStats.GetOrAdd(p);
         float duration = baseDuration + (stack - 1) * durationPerStack;
-        int damage = baseDamage + (stack - 1) * 3;
-        fx.Configure(firePrefab, duration, damage);
+        fx.Configure(firePrefab, baseDuration + (stack - 1) * durationPerStack, 0);
     }
 }

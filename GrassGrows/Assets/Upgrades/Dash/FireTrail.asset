@@ -12,12 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80d5530402a2e5a4da304fc4c976be30, type: 3}
   m_Name: FireTrail
   m_EditorClassIdentifier: Assembly-CSharp::FireTrailUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Fire Trail
   description: Leave a trail of fire after a dash
-  icon: {fileID: -2126905874, guid: 34ab699baba503240969ae62078b3625, type: 3}
+  icon: {fileID: 21300000, guid: eeeb214f678fb17428431b64cdf54979, type: 3}
   maxStacks: 3
   rarity: 1
   firePrefab: {fileID: 237527657066440124, guid: 64e0749af0e06134ebcf25109d78e379, type: 3}
   baseDuration: 2
   durationPerStack: 0.5
-  baseDamage: 8

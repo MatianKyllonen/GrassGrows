@@ -5,10 +5,10 @@ using UnityEngine;
 public class TemporaryHealth : MonoBehaviour
 {
     [Tooltip("Seconds each point lasts")]
-    public float baseDuration = 10f;
+    public float baseDuration = 15f;
     [Tooltip("Added by upgrades")]
     public float durationBonus = 0f;
-    public int maxPoints = 6;
+    public int maxPoints = 9;
 
     public event Action<int> onChanged;
 

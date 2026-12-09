@@ -52,8 +52,6 @@ public class PlayerController : MonoBehaviour
     private bool isCharging;
     private float chargeHeld;
 
-    public AudioManager audioManager;
-
     [Header("Dash Flash")]
     public float readyPulseSpeed = 5f;
 
@@ -328,8 +326,6 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         Cell = board.WorldToCell(transform.position);
-
-        audioManager = AudioManager.Instance;
 
         transform.position = board.CellToWorld(
             Cell,
@@ -651,7 +647,6 @@ public class PlayerController : MonoBehaviour
         {
             playerAnimator.ResetTrigger("CancelHeal");
             playerAnimator.SetBool("isHealing", false);
-            playerAnimator.SetTrigger("HealDone");
         }
     }
 

@@ -104,7 +104,7 @@ public class PlayerProgression : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.U))
         {
-            AddXP(XpToNext);
+            AddXP(XpToNext / 2);
         }
 
         // Smoothly transition the XP bar's color.

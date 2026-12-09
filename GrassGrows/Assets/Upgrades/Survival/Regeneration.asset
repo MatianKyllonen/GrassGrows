@@ -12,12 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f69d67e1c6aa3a4581896c23b548df1, type: 3}
   m_Name: Regeneration
   m_EditorClassIdentifier: Assembly-CSharp::RegenerationUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Regeneration
-  description: Restore 1 health Every 80 seconds. Each stack reduces the time it takes to Regenerate
+  description: 'Restore 1 health Every 60 seconds
+
+
+    <i>Stacks increase regeneration speed'
   icon: {fileID: 21300000, guid: 6292cc26b2a42ba45ba8a4ef2f2997a6, type: 3}
   maxStacks: 3
   rarity: 1
-  baseInterval: 80
+  baseInterval: 60
   intervalReductionPerStack: 10
   minimumInterval: 5
   regenerationEffect: {fileID: 6308141023330868754, guid: 76f397193a1bc884fb4c4069e8bc149f, type: 3}

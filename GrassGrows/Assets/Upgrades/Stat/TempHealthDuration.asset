@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TempHealthDurationUpgrade
   requiredUpgrades:
   - {fileID: 11400000, guid: 3811f2af6765f764ab5c186851d92c78, type: 2}
+  - {fileID: 11400000, guid: d1757e9e62c2b2b43aee8073f6654b3b, type: 2}
   RequireAny: 1
   title: Lingering Light
   description: Temporary health lasts longer.

@@ -15,6 +15,10 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
     public LayerMask enemyMask;
     public Animator root;
 
+    private bool movementInProgress;
+    private Vector2Int movementFromCell;
+    private Vector2Int movementTargetCell;
+
     protected SpriteRenderer sprite;
 
     [HideInInspector]
@@ -37,17 +41,19 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
         Vector3 start = transform.position;
         Vector3 end = board.CellToWorld(target, start.z);
 
-        cell = target;
-        if (IsInsideBoard(cell)) hasEnteredBoard = true;
+        BeginCellMovement(target);
 
         duration = Mathf.Max(0.01f, duration);
+
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
             float e = t * t * (3f - 2f * t);
             transform.position = Vector3.Lerp(start, end, e);
             yield return null;
         }
+
         transform.position = end;
+        FinishCellMovement();
     }
 
     protected virtual void OnEnable()
@@ -126,6 +132,56 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
         StartCoroutine(Brain());
     }
 
+    private void BeginCellMovement(Vector2Int target)
+    {
+        movementFromCell = cell;
+        movementTargetCell = target;
+        movementInProgress = true;
+
+        cell = target;
+
+        if (IsInsideBoard(cell))
+            hasEnteredBoard = true;
+    }
+
+    private void FinishCellMovement()
+    {
+        movementInProgress = false;
+    }
+
+    private void SnapToBestCellOnStun()
+    {
+        if (board == null)
+            return;
+
+        if (movementInProgress)
+        {
+            Vector3 previousPosition =
+                board.CellToWorld(movementFromCell, transform.position.z);
+
+            Vector3 targetPosition =
+                board.CellToWorld(movementTargetCell, transform.position.z);
+
+            float previousDistance =
+                Vector2.Distance(transform.position, previousPosition);
+
+            float targetDistance =
+                Vector2.Distance(transform.position, targetPosition);
+
+            // Only complete the move if the enemy is at least
+            // 0.2 units closer to the destination.
+            if (previousDistance - targetDistance >= 0.2f)
+                cell = movementTargetCell;
+            else
+                cell = movementFromCell;
+        }
+
+        transform.position =
+            board.CellToWorld(cell, transform.position.z);
+
+        movementInProgress = false;
+    }
+
     // ---------- Status Effects ----------
 
     public void ApplySlow(float amount, float duration)
@@ -159,11 +215,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
         knockbackPauseUntil = 0f;
         knockbackCo = null;
 
-        if (board != null)
-        {
-            transform.position =
-                board.CellToWorld(cell, transform.position.z);
-        }
+        SnapToBestCellOnStun();
 
         ResetAnimation();
 
@@ -474,7 +526,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
         if (waited)
         {
-            target = cell + step;   // same one-square step from wherever we were pushed to
+            target = cell + step;
 
             if (!CanEnter(target))
             {
@@ -491,17 +543,20 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
         Vector3 start = transform.position;
         Vector3 end = board.CellToWorld(target, start.z);
 
-        cell = target;
-        if (IsInsideBoard(cell)) hasEnteredBoard = true;
+        BeginCellMovement(target);
 
-        if (root && playHop) root.SetTrigger("Hop");
+        if (root && playHop)
+            root.SetTrigger("Hop");
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
         {
-            // A knockback landed mid-hop: it owns the position now, so this hop ends
             if (version != knockbackVersion)
             {
-                if (root && playHop) root.SetTrigger("HopEnd");
+                movementInProgress = false;
+
+                if (root && playHop)
+                    root.SetTrigger("HopEnd");
+
                 yield break;
             }
 
@@ -511,11 +566,18 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
         if (version != knockbackVersion)
         {
-            if (root && playHop) root.SetTrigger("HopEnd");
+            movementInProgress = false;
+
+            if (root && playHop)
+                root.SetTrigger("HopEnd");
+
             yield break;
         }
 
-        if (root) root.SetTrigger("HopEnd");
+        if (root)
+            root.SetTrigger("HopEnd");
+
         transform.position = end;
+        FinishCellMovement();
     }
 }

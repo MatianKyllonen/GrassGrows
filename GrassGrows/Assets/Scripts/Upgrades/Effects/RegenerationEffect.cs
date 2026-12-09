@@ -7,7 +7,7 @@ public class RegenerationEffect : MonoBehaviour
     void Awake() { player = GetComponent<PlayerController>(); }
     void Update()
     {
-        if (!player || player.IsDead || player.Health >= player.maxHealth) { timer = 0; return; }
+        if (!player || player.IsDead) { timer = 0; return; }
         timer += Time.deltaTime;
         if (timer >= interval)
         {

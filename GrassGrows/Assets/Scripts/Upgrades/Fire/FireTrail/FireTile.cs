@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +5,9 @@ public class FireTile : MonoBehaviour
 {
     public float tickInterval = 0.4f;
     public float fadeTime = 0.5f;
+    [Range(0f, 1f)]
+    [Tooltip("Peak opacity. Use a lower value on a copy of the prefab for faint fire (Footprints).")]
+    public float maxAlpha = 1f;
 
     private static Dictionary<Vector2Int, FireTile> activeTiles =
         new Dictionary<Vector2Int, FireTile>();
@@ -15,7 +17,9 @@ public class FireTile : MonoBehaviour
     private float tick;
     private float cellSize;
 
-    private int damage;
+    // Optional bonus from one specific source, ON TOP of the shared FireStats damage.
+    // Normally 0: damage now comes from FireStats, so one upgrade boosts all fire.
+    private int extraDamage;
     private LayerMask mask;
 
     private Vector2Int cell;
@@ -25,29 +29,28 @@ public class FireTile : MonoBehaviour
 
     public void Init(
         float lifetime,
-        int damage,
+        int extraDamage,
         LayerMask mask,
         float cellSize,
         Vector2Int cell)
     {
         this.cell = cell;
-
-        Refresh(lifetime, damage, mask, cellSize);
-
         sr = GetComponentInChildren<SpriteRenderer>();
+
+        Refresh(lifetime, extraDamage, mask, cellSize);
 
         Register();
     }
 
     public void Refresh(
         float lifetime,
-        int damage,
+        int extraDamage,
         LayerMask mask,
         float cellSize)
     {
         // Reset the existing tile instead of creating another.
         this.lifetime = lifetime;
-        this.damage = damage;
+        this.extraDamage = extraDamage;
         this.mask = mask;
         this.cellSize = cellSize;
 
@@ -57,7 +60,7 @@ public class FireTile : MonoBehaviour
         if (sr)
         {
             Color c = sr.color;
-            c.a = 1f;
+            c.a = maxAlpha;
             sr.color = c;
         }
     }
@@ -97,6 +100,9 @@ public class FireTile : MonoBehaviour
         {
             tick = tickInterval;
 
+            // Read every tick, so upgrading fire damage also boosts tiles already burning
+            int total = FireStats.CurrentDamage + extraDamage;
+
             var hits = Physics2D.OverlapBoxAll(
                 transform.position,
                 Vector2.one * cellSize * 0.8f,
@@ -107,16 +113,16 @@ public class FireTile : MonoBehaviour
             foreach (var h in hits)
             {
                 if (h.TryGetComponent<IDamageable>(out var d))
-                    d.Hit(transform.position, damage);
+                    d.Hit(transform.position, total);
             }
         }
 
         if (sr)
         {
             Color c = sr.color;
-            c.a = fadeTime > 0f
+            c.a = (fadeTime > 0f
                 ? Mathf.Clamp01((lifetime - age) / fadeTime)
-                : 1f;
+                : 1f) * maxAlpha;
 
             sr.color = c;
         }

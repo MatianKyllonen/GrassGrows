@@ -8,18 +8,18 @@ public class FlameSlashUpgrade : Upgrade
     public float baseDuration = 2f;
     public float durationPerStack = 1f;
 
-    public int baseDamage = 1;
-    public int damagePerStack = 3;
+    // Damage comes from the shared FireStats, so there are no damage fields here any more
 
     public override void Apply(PlayerController p, int stack)
     {
+        FireStats.GetOrAdd(p);   // makes sure the shared fire damage exists
+
         var fx = p.GetComponent<AttackFireTileEffect>();
         if (!fx)
             fx = p.gameObject.AddComponent<AttackFireTileEffect>();
 
         float duration = baseDuration + (stack - 1) * durationPerStack;
-        int damage = baseDamage + (stack - 1) * damagePerStack;
 
-        fx.Configure(firePrefab.gameObject, duration, damage);
+        fx.Configure(firePrefab.gameObject, duration, 0);   // 0 = no per-source bonus
     }
 }

@@ -24376,7 +24376,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d5bfa8d4cc4419f478d43e906160604d, type: 2}
   - {fileID: 11400000, guid: 13262deb13faffc4b87fe3e5b3ca3f42, type: 2}
   - {fileID: 11400000, guid: 916d3acbfe3475e44a691a74aa5d2b7d, type: 2}
-  - {fileID: 11400000, guid: 9393ff25169296b4f844ee997966db90, type: 2}
+  - {fileID: 11400000, guid: cacd8a1353a50a648ba79c6febb26177, type: 2}
   - {fileID: 11400000, guid: 87f387b89906c8f4987d3fb270456bdb, type: 2}
   - {fileID: 11400000, guid: 5cc2ed3443b31a8479359d492fe08889, type: 2}
   - {fileID: 11400000, guid: be6175ab8938e564ebb2d3d08510d40d, type: 2}
@@ -24401,14 +24401,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2459c303eea6a0d498af307a68368ecc, type: 2}
   - {fileID: 11400000, guid: 4272a1b5cc83ea744a67b407f47055d9, type: 2}
   - {fileID: 11400000, guid: eb4c547c25825154cbf49ce89f24abd7, type: 2}
+  - {fileID: 11400000, guid: 4baa15bcbbbb6484a9f2e0f68e27dae2, type: 2}
+  - {fileID: 11400000, guid: d1757e9e62c2b2b43aee8073f6654b3b, type: 2}
   selectionUI: {fileID: 2099007316}
   cardUIAnimator: {fileID: 1351643157}
   commonWeight: 60
   rareWeight: 30
   epicWeight: 9
   legendaryWeight: 1
-  repeatChance: 0.3
-  testingUpgrades: []
+  repeatChance: 0.25
+  testingUpgrades:
+  - {fileID: 11400000, guid: d1757e9e62c2b2b43aee8073f6654b3b, type: 2}
+  - {fileID: 11400000, guid: ddd1f6a2929b4cc4ca08a73d5e845c26, type: 2}
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078
 Transform:

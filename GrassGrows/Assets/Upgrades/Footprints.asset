@@ -16,11 +16,9 @@ MonoBehaviour:
   RequireAny: 0
   title: Fiery Footprints
   description: Your steps leave faint flames behind you.
-  icon: {fileID: -2126905874, guid: 34ab699baba503240969ae62078b3625, type: 3}
+  icon: {fileID: 21300000, guid: 01627744d42d36145940cfa8f7a782b2, type: 3}
   maxStacks: 3
   rarity: 0
   firePrefab: {fileID: 237527657066440124, guid: c8767288b513d50478b5469f608a3219, type: 3}
   baseDuration: 1.5
   durationPerStack: 0.5
-  baseDamage: 2
-  damageEvery: 1
