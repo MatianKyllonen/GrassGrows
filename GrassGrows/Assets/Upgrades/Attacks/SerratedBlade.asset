@@ -17,10 +17,10 @@ MonoBehaviour:
   title: Serrated Blade
   description: 'Attacks can cause bleeding.
 
-    Bleeding enemies take burst damage every time they move.'
-  icon: {fileID: 0}
+    Bleeding enemies take damage every time they move.'
+  icon: {fileID: 21300000, guid: 24bf75c8b0ca12d49acc8e85755710df, type: 3}
   maxStacks: 3
   rarity: 1
   baseChance: 0.5
   chancePerStack: 0.15
-  burstEffect: {fileID: 0}
+  burstEffect: {fileID: 6308141023330868754, guid: 02feeb9cf80382343b8c3e339ce95452, type: 3}

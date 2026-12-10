@@ -5,6 +5,7 @@ public class EnemyStatus : MonoBehaviour
 {
     private Enemy enemy;
     private EnemyMovement movement;
+    private StatusEffectDisplay display;
 
     private Vector2Int lastCell;
 
@@ -38,6 +39,47 @@ public class EnemyStatus : MonoBehaviour
         enemy = GetComponent<Enemy>();
         movement = GetComponent<EnemyMovement>();
         if (movement) lastCell = movement.Cell;
+    }
+
+    // ---------- Icons ----------
+
+    // The icon display is only created once there is something to show
+    private void Show(StatusIconType type, float fill = 1f, float remaining = -1f)
+    {
+        if (!display) display = StatusEffectDisplay.Of(enemy);
+        display.SetIcon(type, fill, remaining);
+    }
+
+    private void Hide(StatusIconType type)
+    {
+        if (display) display.RemoveIcon(type);
+    }
+
+    private void Pulse(StatusIconType type)
+    {
+        if (display) display.Pulse(type);
+    }
+
+    private void UpdateIcons(StatusStats s, float now)
+    {
+        if (now < bleedUntil) Show(StatusIconType.Bleed, 1f, bleedUntil - now);
+        else Hide(StatusIconType.Bleed);
+
+        if (now < poisonUntil) Show(StatusIconType.Poison, 1f, poisonUntil - now);
+        else Hide(StatusIconType.Poison);
+
+        if (IsFrozen)
+        {
+            Hide(StatusIconType.Frost);
+            Show(StatusIconType.Frozen, 1f, frozenUntil - now);
+        }
+        else
+        {
+            Hide(StatusIconType.Frozen);
+
+            if (frost > 0f) Show(StatusIconType.Frost, frost / s.frostThreshold);
+            else Hide(StatusIconType.Frost);
+        }
     }
 
     // ---------- Applying ----------
@@ -114,6 +156,8 @@ public class EnemyStatus : MonoBehaviour
 
         float now = Time.time;
 
+        UpdateIcons(s, now);
+
         // Bleed: a burst every time the enemy changes square
         if (movement)
         {
@@ -124,6 +168,8 @@ public class EnemyStatus : MonoBehaviour
 
                 if (now < bleedUntil)
                 {
+                    Pulse(StatusIconType.Bleed);
+
                     if (s.bleedEffect)
                         Destroy(Instantiate(s.bleedEffect, transform.position, Quaternion.identity), 1.5f);
 
@@ -139,6 +185,8 @@ public class EnemyStatus : MonoBehaviour
             if (now >= nextPoisonTick)
             {
                 nextPoisonTick = now + s.poisonTickInterval;
+
+                Pulse(StatusIconType.Poison);
                 enemy.Hit(transform.position, s.PoisonDamage);
                 if (enemy.IsDead) return;
             }

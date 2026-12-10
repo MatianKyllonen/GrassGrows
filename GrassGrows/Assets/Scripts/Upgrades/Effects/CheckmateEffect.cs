@@ -38,6 +38,10 @@ public class CheckmateEffect : MonoBehaviour
         ClearMark();
         marked = e;
 
+        // The mark shows up in the status icon row above the enemy
+        StatusEffectDisplay.Of(e).SetIcon(StatusIconType.Checkmate);
+
+        // markPrefab is now optional: an extra world effect on top of the icon
         if (markPrefab)
             markVisual = Instantiate(markPrefab, e.transform.position, Quaternion.identity, e.transform);
     }
@@ -53,13 +57,16 @@ public class CheckmateEffect : MonoBehaviour
         Vector2Int c = player.board.WorldToCell(e.transform.position);
         UpgradeEffectUtility.DamageArea(player, c, radius, damage);
         UpgradeEffectUtility.SpawnShockwave(player, c, explosionPrefab);
-        FindAnyObjectByType<SmoothCamera2D>().ShakeCamera(0.4f, 0.2f, 25);
         player.RefreshDashCooldown();
     }
 
     private void ClearMark()
     {
         if (markVisual) Destroy(markVisual);
+
+        if (marked && marked.TryGetComponent<StatusEffectDisplay>(out var display))
+            display.RemoveIcon(StatusIconType.Checkmate);
+
         markVisual = null;
         marked = null;
     }

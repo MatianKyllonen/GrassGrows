@@ -16,7 +16,7 @@ MonoBehaviour:
   RequireAny: 0
   title: Deeper Cuts
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0f2a9ffc124e111448d60729d043a812, type: 3}
   maxStacks: 3
   rarity: 0
   stat: 0

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30e4a254e132b6f4cad865da1e7a854f, type: 3}
+  m_Name: StatusIconLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::StatusIconLibrary
+  checkmate: {fileID: 21300000, guid: 5702d1d2ee04a544497e1cbff9b092ee, type: 3}
+  bleed: {fileID: 21300000, guid: cda6ba1498cb6234c90357569cf6b88d, type: 3}
+  poison: {fileID: 21300000, guid: 1cade280c435964489183e3d28cd2946, type: 3}
+  frost: {fileID: 21300000, guid: 52696e89bb22590478bfb2d9a1859a6d, type: 3}
+  frozen: {fileID: 21300000, guid: 95e5557c7ef3b25458da0ada5ddd59dc, type: 3}
+  checkmateColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  bleedColor: {r: 0.85, g: 0.1, b: 0.15, a: 1}
+  poisonColor: {r: 0.4, g: 0.85, b: 0.2, a: 1}
+  frostColor: {r: 0.45, g: 0.8, b: 1, a: 1}
+  frozenColor: {r: 0.8, g: 0.95, b: 1, a: 1}
+  offset: {x: 0, y: 0.8, z: 0}
+  iconSize: 0.3
+  spacing: 0.05
+  sortingLayerName: Default
+  sortingOrder: 100
+  material: {fileID: 0}
+  blinkBelow: 1
+  blinkSpeed: 14
+  popTime: 0.12

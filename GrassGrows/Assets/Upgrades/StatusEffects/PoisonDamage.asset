@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusStatUpgrade
   requiredUpgrades: []
   RequireAny: 0
-  title: Status Upgrade
+  title: Potent Venom
   description: 
-  icon: {fileID: 0}
-  maxStacks: 5
+  icon: {fileID: 21300000, guid: 7e84a3f18965c8e49a60514ac0730398, type: 3}
+  maxStacks: 3
   rarity: 0
   stat: 2
   amount: 1

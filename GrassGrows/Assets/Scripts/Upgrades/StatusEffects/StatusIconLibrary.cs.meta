@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 30e4a254e132b6f4cad865da1e7a854f
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - checkmate: {fileID: 21300000, guid: 5702d1d2ee04a544497e1cbff9b092ee, type: 3}
+  - bleed: {fileID: 21300000, guid: cda6ba1498cb6234c90357569cf6b88d, type: 3}
+  - poison: {fileID: 21300000, guid: 1cade280c435964489183e3d28cd2946, type: 3}
+  - frost: {fileID: 21300000, guid: 52696e89bb22590478bfb2d9a1859a6d, type: 3}
+  - frozen: {fileID: 21300000, guid: 95e5557c7ef3b25458da0ada5ddd59dc, type: 3}
+  - material: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

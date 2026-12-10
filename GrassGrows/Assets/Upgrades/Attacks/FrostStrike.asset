@@ -22,7 +22,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: f2e16bf5cc3e07943807a51980061ae3, type: 3}
   maxStacks: 3
   rarity: 1
-  baseBuildup: 34
+  baseBuildup: 24
   buildupPerStack: 12
   frozenEffect: {fileID: 7734380703364601479, guid: 96001a5388d861044adc31780fc147ce, type: 3}
   shatterEffect: {fileID: 6308141023330868754, guid: 397d5a9854b5b3547992f740cf418211, type: 3}

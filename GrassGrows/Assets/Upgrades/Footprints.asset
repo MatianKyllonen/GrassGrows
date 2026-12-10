@@ -15,7 +15,10 @@ MonoBehaviour:
   requiredUpgrades: []
   RequireAny: 0
   title: Fiery Footprints
-  description: Your steps leave faint flames behind you.
+  description: 'Your steps leave faint flames behind you
+
+
+    <i>Stacks increase flame lifetime'
   icon: {fileID: 21300000, guid: 01627744d42d36145940cfa8f7a782b2, type: 3}
   maxStacks: 3
   rarity: 0

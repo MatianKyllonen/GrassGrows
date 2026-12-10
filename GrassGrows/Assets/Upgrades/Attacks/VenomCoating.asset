@@ -18,7 +18,7 @@ MonoBehaviour:
   description: 'Attacks can poison enemies.
 
     Poison deals steady damage for a long time, even if the enemy stands still.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2ff6c54d948960449b1e00779e13c090, type: 3}
   maxStacks: 3
   rarity: 1
   baseChance: 0.5
