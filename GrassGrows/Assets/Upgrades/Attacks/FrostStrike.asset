@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92a81ac4ec80a714da1ef99efdc67355, type: 3}
   m_Name: FrostStrike
   m_EditorClassIdentifier: Assembly-CSharp::FrostStrikeUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Frost Strike
-  description: 'Attacks have a chance to slow enemies
+  description: 'Attacks inflict frost. enough frost buildup freezes the enemy
 
 
-    <i>Stacks increase slow strength and duration.'
+    <i>Stacks increase frost buildup'
   icon: {fileID: 21300000, guid: f2e16bf5cc3e07943807a51980061ae3, type: 3}
   maxStacks: 3
   rarity: 1
-  baseChance: 0.4
-  chancePerStack: 0.1
-  baseDuration: 1.5
-  durationPerStack: 0.5
-  baseSlow: 0.25
-  slowPerStack: 0.1
+  baseBuildup: 34
+  buildupPerStack: 12
+  frozenEffect: {fileID: 7734380703364601479, guid: 96001a5388d861044adc31780fc147ce, type: 3}
+  shatterEffect: {fileID: 6308141023330868754, guid: 397d5a9854b5b3547992f740cf418211, type: 3}

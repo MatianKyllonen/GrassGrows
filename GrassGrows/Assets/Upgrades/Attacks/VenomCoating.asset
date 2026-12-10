@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e60e578699b114d96e52c73b70e30a, type: 3}
+  m_Name: VenomCoating
+  m_EditorClassIdentifier: Assembly-CSharp::VenomCoatingUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
+  title: Venom Coating
+  description: 'Attacks can poison enemies.
+
+    Poison deals steady damage for a long time, even if the enemy stands still.'
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 1
+  baseChance: 0.5
+  chancePerStack: 0.15
+  poisonedEffect: {fileID: 0}

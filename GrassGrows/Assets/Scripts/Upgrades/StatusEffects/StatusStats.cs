@@ -16,12 +16,12 @@ public class StatusStats : MonoBehaviour
     public static StatusStats Instance { get; private set; }
 
     [Header("Bleed: burst damage each time the enemy moves")]
-    public int bleedBaseDamage = 2;
+    public int bleedBaseDamage = 4;
     public float bleedBaseDuration = 4f;
 
     [Header("Poison: damage over time, ignores movement")]
-    public int poisonBaseDamage = 1;
-    public float poisonTickInterval = 0.5f;
+    public int poisonBaseDamage = 2;
+    public float poisonTickInterval = 1f;
     public float poisonBaseDuration = 6f;
 
     [Header("Frost: builds up, slows, then freezes")]
@@ -32,7 +32,7 @@ public class StatusStats : MonoBehaviour
     public float baseFreezeDuration = 1.5f;
     [Tooltip("After thawing, an enemy can't gain frost for this long, so it can't be frozen forever")]
     public float refreezeCooldown = 2f;
-    public int shatterBaseDamage = 3;
+    public int shatterBaseDamage = 10;
     public int shatterBaseRadius = 1;
 
     [Header("Sources owned (set by upgrades)")]
