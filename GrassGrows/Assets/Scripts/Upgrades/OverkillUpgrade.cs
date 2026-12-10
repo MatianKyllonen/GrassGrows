@@ -9,6 +9,7 @@ public class OverkillUpgrade : Upgrade
     public int radiusUpgradeAt = 3;
     public GameObject splashVisual;
     public GameObject upgradedSplashVisual;
+    public AudioClip overkillSFX;
 
     public override void Apply(PlayerController p, int stack)
     {
@@ -16,7 +17,7 @@ public class OverkillUpgrade : Upgrade
         if (!fx) fx = p.gameObject.AddComponent<OverkillEffect>();
 
         int radius = 1 + (radiusUpgradeAt > 0 && stack >= radiusUpgradeAt ? 1 : 0);
-        fx.Configure(baseFraction + (stack - 1) * fractionPerStack, radius, splashVisual, upgradedSplashVisual);
+        fx.Configure(baseFraction + (stack - 1) * fractionPerStack, radius, splashVisual, upgradedSplashVisual, overkillSFX);
     }
 
     private void Reset()

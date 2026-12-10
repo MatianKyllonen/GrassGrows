@@ -5,6 +5,7 @@ public class CheckmateEffect : MonoBehaviour
     private PlayerController player;
     private int damage = 3, radius = 1;
     private GameObject markPrefab, explosionPrefab;
+    private AudioClip checkmateSFX;
 
     private Enemy marked;
     private GameObject markVisual;
@@ -23,12 +24,13 @@ public class CheckmateEffect : MonoBehaviour
         Enemy.AnyEnemyDied -= OnDied;
     }
 
-    public void Configure(int damage, int radius, GameObject mark, GameObject explosion)
+    public void Configure(int damage, int radius, GameObject mark, GameObject explosion, AudioClip checkmateSFX)
     {
         this.damage = damage;
         this.radius = radius;
         markPrefab = mark;
         explosionPrefab = explosion;
+        this.checkmateSFX = checkmateSFX;
     }
 
     private void OnAttackHit(Enemy e)
@@ -56,6 +58,7 @@ public class CheckmateEffect : MonoBehaviour
 
         Vector2Int c = player.board.WorldToCell(e.transform.position);
         UpgradeEffectUtility.DamageArea(player, c, radius, damage);
+        if (AudioManager.Instance) AudioManager.Instance.PlaySound(checkmateSFX, 0.65f, 0.08f);
         UpgradeEffectUtility.SpawnShockwave(player, c, explosionPrefab);
         player.RefreshDashCooldown();
     }

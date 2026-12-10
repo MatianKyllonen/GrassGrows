@@ -6,14 +6,16 @@ public class ChargedPulseEffect : MonoBehaviour
     private float interval = 0.6f, timer;
     private int damage = 1;
     private GameObject visual;
+    private AudioClip pulseSFX;
 
     private void Awake() => player = GetComponent<PlayerController>();
 
-    public void Configure(float interval, int damage, GameObject visual)
+    public void Configure(float interval, int damage, GameObject visual, AudioClip pulseSFX)
     {
         this.interval = interval;
         this.damage = damage;
         this.visual = visual;
+        this.pulseSFX = pulseSFX;
     }
 
     private void Update()
@@ -32,6 +34,7 @@ public class ChargedPulseEffect : MonoBehaviour
             timer = 0f;
             UpgradeEffectUtility.DamageArea(player, player.Cell, 1, damage);
             UpgradeEffectUtility.SpawnShockwave(player, player.Cell, visual);
+            if (AudioManager.Instance) AudioManager.Instance.PlaySound(pulseSFX, 0.35f, 0.12f);
         }
     }
 }

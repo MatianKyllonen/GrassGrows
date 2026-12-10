@@ -8,6 +8,7 @@ public class VenomCoatingUpgrade : Upgrade
 
     [Tooltip("Optional looping effect shown on a poisoned enemy")]
     public GameObject poisonedEffect;
+    public AudioClip poisonTickSFX;
 
     // Poison damage and duration come from the shared StatusStats, so stacking this only raises the chance
 
@@ -15,6 +16,7 @@ public class VenomCoatingUpgrade : Upgrade
     {
         var stats = StatusStats.GetOrAdd(p);
         stats.hasPoison = true;
+        p.poisonTickSFX = poisonTickSFX;
         if (poisonedEffect) stats.poisonEffect = poisonedEffect;
 
         StatusOnHitEffect.GetOrAdd(p).SetPoison(Mathf.Clamp01(baseChance + (stack - 1) * chancePerStack));

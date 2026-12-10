@@ -17,6 +17,13 @@ public class EnemyStatus : MonoBehaviour
     private float nextPoisonTick;
     private GameObject poisonVisual;
 
+    // Clips are supplied by the player when the status is applied. Keeping them here
+    // ensures delayed damage ticks still know which upgrade audio to play.
+    private AudioClip bleedTickSFX;
+    private AudioClip poisonTickSFX;
+    private AudioClip frostBuildSFX;
+    private AudioClip freezeSFX;
+
     // Frost
     private float frost;
     private float frostWindowUntil;
@@ -84,18 +91,21 @@ public class EnemyStatus : MonoBehaviour
 
     // ---------- Applying ----------
 
-    public void ApplyBleed()
+    public void ApplyBleed(AudioClip tickSFX = null)
     {
         var s = StatusStats.Instance;
         if (!s || enemy.IsDead) return;
 
+        if (tickSFX) bleedTickSFX = tickSFX;
         bleedUntil = Mathf.Max(bleedUntil, Time.time + s.BleedDuration);
     }
 
-    public void ApplyPoison()
+    public void ApplyPoison(AudioClip tickSFX = null)
     {
         var s = StatusStats.Instance;
         if (!s || enemy.IsDead) return;
+
+        if (tickSFX) poisonTickSFX = tickSFX;
 
         float now = Time.time;
         bool wasPoisoned = now < poisonUntil;
@@ -109,15 +119,20 @@ public class EnemyStatus : MonoBehaviour
             poisonVisual = Instantiate(s.poisonEffect, transform.position, Quaternion.identity, transform);
     }
 
-    public void AddFrost(float amount)
+    public void AddFrost(float amount, AudioClip buildupSFX = null, AudioClip onFreezeSFX = null)
     {
         var s = StatusStats.Instance;
         if (!s || enemy.IsDead) return;
 
+        if (buildupSFX) frostBuildSFX = buildupSFX;
+        if (onFreezeSFX) freezeSFX = onFreezeSFX;
+
         float now = Time.time;
         if (IsFrozen || now < immuneUntil) return;
 
+        float previousFrost = frost;
         frost = Mathf.Min(s.frostThreshold, frost + amount * s.FrostBuildupMultiplier);
+        if (frost > previousFrost) PlayStatusSound(frostBuildSFX, 0.5f, 0.18f);
         frostWindowUntil = now + s.frostWindow;
 
         // The slow grows with the build-up
@@ -132,6 +147,7 @@ public class EnemyStatus : MonoBehaviour
 
     private void Freeze(StatusStats s)
     {
+        PlayStatusSound(freezeSFX, 0.55f, 0.05f);
         float duration = s.FreezeDuration;
 
         frozenUntil = Time.time + duration;
@@ -145,6 +161,12 @@ public class EnemyStatus : MonoBehaviour
             var fx = Instantiate(s.frozenEffect, transform.position, Quaternion.identity, transform);
             Destroy(fx, duration);
         }
+    }
+
+    private static void PlayStatusSound(AudioClip clip, float volume, float minInterval)
+    {
+        if (!clip || !AudioManager.Instance) return;
+        AudioManager.Instance.PlaySound(clip, volume, minInterval);
     }
 
     // ---------- Ticking ----------
@@ -173,6 +195,7 @@ public class EnemyStatus : MonoBehaviour
                     if (s.bleedEffect)
                         Destroy(Instantiate(s.bleedEffect, transform.position, Quaternion.identity), 1.5f);
 
+                    PlayStatusSound(bleedTickSFX, 1f, 0.05f);
                     enemy.Hit(transform.position, s.BleedDamage);
                     if (enemy.IsDead) return;
                 }
@@ -187,6 +210,7 @@ public class EnemyStatus : MonoBehaviour
                 nextPoisonTick = now + s.poisonTickInterval;
 
                 Pulse(StatusIconType.Poison);
+                PlayStatusSound(poisonTickSFX, 1f, 0.2f);
                 enemy.Hit(transform.position, s.PoisonDamage);
                 if (enemy.IsDead) return;
             }

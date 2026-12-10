@@ -47,6 +47,8 @@ public class Enemy : MonoBehaviour, IDamageable
 
     [Header("Audio")]
     public AudioClip hurtSFX;
+    public AudioClip deathSFX;
+    public AudioClip stunSFX;
 
     private void Awake()
     {
@@ -93,11 +95,6 @@ public class Enemy : MonoBehaviour, IDamageable
                 damageText.SetDamageText(damage, "-");
         }
 
-        // Hurt sound.
-        if (hurtSFX && AudioManager.Instance)
-        {
-            AudioManager.Instance.PlaySound(hurtSFX, 0.5f);
-        }
 
         onHit?.Invoke();
 
@@ -114,6 +111,13 @@ public class Enemy : MonoBehaviour, IDamageable
         if (health <= 0)
         {
             Die(excessDamage);
+        }
+
+
+        // Hurt sound.
+        if (hurtSFX && AudioManager.Instance)
+        {
+            AudioManager.Instance.PlaySound(hurtSFX, 0.5f);
         }
     }
 
@@ -144,6 +148,9 @@ public class Enemy : MonoBehaviour, IDamageable
             Destroy(go, duration);
         }
 
+
+        if (stunSFX && AudioManager.Instance)
+            AudioManager.Instance.PlaySound(stunSFX, 0.65f, 0.12f);
 
         movement.ApplyStun(duration);
     }
@@ -190,6 +197,9 @@ public class Enemy : MonoBehaviour, IDamageable
 
             Destroy(boom, 2f);
         }
+
+        if (deathSFX && AudioManager.Instance)
+            AudioManager.Instance.PlaySound(deathSFX, 1f, 0.03f);
 
         if (PlayerProgression.Instance)
             PlayerProgression.Instance.AddXP(xpValue);

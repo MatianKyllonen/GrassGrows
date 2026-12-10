@@ -45,6 +45,7 @@ public class StatusStats : MonoBehaviour
     public GameObject poisonEffect;    // looping child while poisoned
     public GameObject frozenEffect;    // child while frozen
     public GameObject shatterEffect;   // explosion when a frozen enemy dies
+    public AudioClip shatterSFX;
 
     private readonly float[] bonus = new float[Enum.GetValues(typeof(StatusStat)).Length];
     private PlayerController player;
@@ -89,6 +90,8 @@ public class StatusStats : MonoBehaviour
             return;
 
         Vector2Int c = player.board.WorldToCell(e.transform.position);
+
+        if (AudioManager.Instance) AudioManager.Instance.PlaySound(shatterSFX, 0.85f, 0.08f);
 
         UpgradeEffectUtility.DamageArea(player, c, ShatterRadius, ShatterDamage);
         UpgradeEffectUtility.SpawnShockwave(player, c, shatterEffect);

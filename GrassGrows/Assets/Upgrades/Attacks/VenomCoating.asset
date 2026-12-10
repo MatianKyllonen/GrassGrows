@@ -24,3 +24,4 @@ MonoBehaviour:
   baseChance: 0.5
   chancePerStack: 0.15
   poisonedEffect: {fileID: 0}
+  poisonTickSFX: {fileID: 8300000, guid: 1bde0f88a66819649bcbf7b711e2c932, type: 3}

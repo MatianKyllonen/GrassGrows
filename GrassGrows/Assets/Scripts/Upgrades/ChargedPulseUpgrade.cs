@@ -10,6 +10,7 @@ public class ChargedPulseUpgrade : Upgrade
     [Tooltip("+1 damage every this many stacks")]
     public int damageEvery = 2;
     public GameObject pulseVisual;
+    public AudioClip pulseSFX;
 
     public override void Apply(PlayerController p, int stack)
     {
@@ -18,7 +19,7 @@ public class ChargedPulseUpgrade : Upgrade
 
         float interval = Mathf.Max(minInterval, baseInterval - (stack - 1) * intervalReductionPerStack);
         int damage = baseDamage + (damageEvery > 0 ? (stack - 1) / damageEvery : 0);
-        fx.Configure(interval, damage, pulseVisual);
+        fx.Configure(interval, damage, pulseVisual, pulseSFX);
     }
 
     private void Reset()

@@ -32,8 +32,15 @@ public class StatusOnHitEffect : MonoBehaviour
 
         var status = EnemyStatus.Of(e);
 
-        if (bleedChance > 0f && Random.value < bleedChance) status.ApplyBleed();
-        if (poisonChance > 0f && Random.value < poisonChance) status.ApplyPoison();
-        if (frostBuildup > 0f) status.AddFrost(frostBuildup);
+        // Pass the clips directly into the enemy status component. The damage ticks happen
+        // later on the enemy, so they must retain the clip that was assigned by the upgrade.
+        if (bleedChance > 0f && Random.value < bleedChance)
+            status.ApplyBleed(player.bleedTickSFX);
+
+        if (poisonChance > 0f && Random.value < poisonChance)
+            status.ApplyPoison(player.poisonTickSFX);
+
+        if (frostBuildup > 0f)
+            status.AddFrost(frostBuildup, player.frostBuildSFX, player.freezeSFX);
     }
 }

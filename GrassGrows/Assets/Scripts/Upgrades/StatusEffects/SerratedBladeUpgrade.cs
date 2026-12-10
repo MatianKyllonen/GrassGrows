@@ -8,6 +8,7 @@ public class SerratedBladeUpgrade : Upgrade
 
     [Tooltip("Optional one-shot effect spawned on every bleed burst")]
     public GameObject burstEffect;
+    public AudioClip bleedTickSFX;
 
     // Bleed damage and duration come from the shared StatusStats, so stacking this only raises the chance
 
@@ -15,6 +16,7 @@ public class SerratedBladeUpgrade : Upgrade
     {
         var stats = StatusStats.GetOrAdd(p);
         stats.hasBleed = true;
+        p.bleedTickSFX = bleedTickSFX;
         if (burstEffect) stats.bleedEffect = burstEffect;
 
         StatusOnHitEffect.GetOrAdd(p).SetBleed(Mathf.Clamp01(baseChance + (stack - 1) * chancePerStack));

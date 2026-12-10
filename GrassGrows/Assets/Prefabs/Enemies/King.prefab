@@ -203,12 +203,16 @@ MonoBehaviour:
   onDeath:
     m_PersistentCalls:
       m_Calls: []
+  immovable: 0
   health: 0
   hitFlashDuration: 0.2
   boomEffect: {fileID: 4070262559041053841, guid: 2f7a0823585f88747a334fca287d595e, type: 3}
   damageIndicator: {fileID: 2657388555782773284, guid: 6c3cc27731d7f494cb75ea6754fca02f, type: 3}
   stunEffect: {fileID: 4649105778864546351, guid: 2203b89dd5c25d346b08a464db77a70d, type: 3}
+  pinMovementMultiplier: 0.75
   hurtSFX: {fileID: 8300000, guid: f345a1aa3dbdda64f92d52cf7fd3bf6c, type: 3}
+  deathSFX: {fileID: 8300000, guid: 5c149396cb349cf4d924be93fb4ea1a1, type: 3}
+  stunSFX: {fileID: 0}
 --- !u!114 &-8719639428323600932
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227,6 +231,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   root: {fileID: 6391278837111131097}
+  moveSFX: {fileID: 0}
+  chargeSFX: {fileID: 0}
+  knockbackSFX: {fileID: 0}
   forward: {x: -1, y: 0}
   forceFullRange: 0
   knockbackTime: 0.12

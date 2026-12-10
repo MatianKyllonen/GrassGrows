@@ -10,6 +10,10 @@ public class EnemyArrow : MonoBehaviour
     private float speed;
     private bool ready;
 
+    [Header("Audio")]
+    public AudioClip hitPlayerSFX;
+    public AudioClip impactSFX;
+
     public void Init(BoardGrid board, PlayerController player, Vector2Int startCell,
                      Vector2Int dir, int range, float speed)
     {
@@ -35,6 +39,7 @@ public class EnemyArrow : MonoBehaviour
         // Out of range, wall or board edge
         if (stepsLeft <= 0 || board.IsBlocked(next))
         {
+            if (AudioManager.Instance) AudioManager.Instance.PlaySound(impactSFX, 0.2f, 0.1f);
             Destroy(gameObject);
             return;
         }
@@ -69,7 +74,9 @@ public class EnemyArrow : MonoBehaviour
         // Arrived on a square
         if (player.Cell == cell)
         {
-            player.TakeHit();   // ignored while dashing or invincible
+            bool canHit = !player.IsDead && !player.IsDashing && !player.IsInvincible;
+            player.TakeHit();
+            if (canHit && AudioManager.Instance) AudioManager.Instance.PlaySound(hitPlayerSFX, 0.55f, 0.05f);
             Destroy(gameObject);
             return;
         }

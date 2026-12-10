@@ -2199,6 +2199,8 @@ MonoBehaviour:
   kingPrefab: {fileID: 5471314403311646601, guid: bd5edd7d0b4000a4cacf14be21eb9939, type: 3}
   guardRookPrefab: {fileID: 5471314403311646601, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
   guardRookCount: 2
+  enemySpawnSFX: {fileID: 0}
+  bossSpawnSFX: {fileID: 0}
   elapsed: 0
 --- !u!1 &135983600
 GameObject:
@@ -41179,18 +41181,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 625613115269776018, guid: 5a49197a814e29c41b59902501398b7f, type: 3}
-      propertyPath: m_Layer
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 873102188120107378, guid: 5a49197a814e29c41b59902501398b7f, type: 3}
-      propertyPath: m_Layer
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1116327640084391625, guid: 5a49197a814e29c41b59902501398b7f, type: 3}
-      propertyPath: m_Layer
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1535643182109849191, guid: 5a49197a814e29c41b59902501398b7f, type: 3}
       propertyPath: board
       value: 

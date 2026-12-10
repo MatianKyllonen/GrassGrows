@@ -5,12 +5,13 @@ public class SpikedArmorUpgrade : Upgrade
 {
     public int baseDamage = 5;
     public int damagePerStack = 2;
+    public AudioClip retaliationSFX;
 
     public override void Apply(PlayerController p, int stack)
     {
         var fx = p.GetComponent<SpikedArmorEffect>();
         if (!fx) fx = p.gameObject.AddComponent<SpikedArmorEffect>();
-        fx.Configure(baseDamage + (stack - 1) * damagePerStack);
+        fx.Configure(baseDamage + (stack - 1) * damagePerStack, retaliationSFX);
     }
 
     private void Reset()

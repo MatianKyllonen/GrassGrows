@@ -14,6 +14,7 @@ public class MeteorStrikeUpgrade : Upgrade
     public int radius = 2;
 
     public GameObject meteorPrefab;
+    public AudioClip meteorImpactSFX;
 
     [Header("Meteor Fire Tiles")]
     public FireTile fireTilePrefab;
@@ -55,7 +56,8 @@ public class MeteorStrikeUpgrade : Upgrade
             meteorPrefab,
             fireTilePrefab,
             fireDuration,
-            fireDamage
+            fireDamage,
+            meteorImpactSFX
         );
     }
 

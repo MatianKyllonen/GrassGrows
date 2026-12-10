@@ -15,6 +15,11 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
     public LayerMask enemyMask;
     public Animator root;
 
+    [Header("Audio")]
+    public AudioClip moveSFX;
+    public AudioClip chargeSFX;
+    public AudioClip knockbackSFX;
+
     private bool movementInProgress;
     private Vector2Int movementFromCell;
     private Vector2Int movementTargetCell;
@@ -310,6 +315,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
     // instead of restarting on every square.
     protected IEnumerator Charge(Vector2Int direction, int steps, float cellTime, bool singleHop = false)
     {
+        if (chargeSFX && AudioManager.Instance) AudioManager.Instance.PlaySound(chargeSFX, 0.45f, 0.1f);
         bool hopping = false;
 
         for (int i = 0; i < steps; i++)
@@ -459,6 +465,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     private IEnumerator KnockbackRoutine(Vector2Int target)
     {
+        if (knockbackSFX && AudioManager.Instance) AudioManager.Instance.PlaySound(knockbackSFX, 0.4f, 0.08f);
         knockbackActive = true;
 
         Vector3 start = transform.position;
@@ -515,6 +522,7 @@ public abstract class EnemyMovement : MonoBehaviour, IKnockbackable
 
     protected IEnumerator Move(Vector2Int target, float duration, bool playHop = true)
     {
+        if (moveSFX && AudioManager.Instance) AudioManager.Instance.PlaySound(moveSFX, 0.2f, 0.12f);
         Vector2Int step = target - cell;
         bool waited = false;
 

@@ -43,6 +43,10 @@ public class EnemySpawner : MonoBehaviour
     public GameObject guardRookPrefab;
     public int guardRookCount = 2;
 
+    [Header("Audio")]
+    public AudioClip enemySpawnSFX;
+    public AudioClip bossSpawnSFX;
+
     public bool IsMidnight { get; private set; }
 
     [Header("Position")]
@@ -147,6 +151,8 @@ public class EnemySpawner : MonoBehaviour
             );
 
             alive.Add(go);
+            AudioClip spawnClip = forced ? bossSpawnSFX : enemySpawnSFX;
+            if (AudioManager.Instance) AudioManager.Instance.PlaySound(spawnClip, forced ? 0.7f : 0.3f, 0.08f);
             return;
         }
     }

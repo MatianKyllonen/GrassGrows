@@ -6,6 +6,7 @@ public class EmergencyHealEffect : MonoBehaviour
     private float threshold = 0.25f;
     private int healAmount = 1;
     private GameObject effect;
+    private AudioClip emergencyHealSFX;
 
     private bool used;
     private int lastHealth;
@@ -30,11 +31,12 @@ public class EmergencyHealEffect : MonoBehaviour
             PlayerProgression.Instance.onLevelChanged.RemoveListener(OnLevel);
     }
 
-    public void Configure(float threshold, int heal, GameObject effect)
+    public void Configure(float threshold, int heal, GameObject effect, AudioClip emergencyHealSFX)
     {
         this.threshold = threshold;
         healAmount = heal;
         this.effect = effect;
+        this.emergencyHealSFX = emergencyHealSFX;
     }
 
     private void OnLevel(int level) => used = false;
@@ -49,6 +51,7 @@ public class EmergencyHealEffect : MonoBehaviour
 
         used = true;
         player.RestoreHealth(healAmount);
+        if (AudioManager.Instance) AudioManager.Instance.PlaySound(emergencyHealSFX, 0.75f, 0.1f);
 
         if (effect)
             Destroy(Instantiate(effect, player.transform.position, Quaternion.identity), 1.5f);

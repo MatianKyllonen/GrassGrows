@@ -1,14 +1,15 @@
 using UnityEngine;
 public class DashShockwaveEffect : MonoBehaviour
 {
-    PlayerController player; int radius,knockback; GameObject visual;
+    PlayerController player; int radius,knockback; GameObject visual; AudioClip shockwaveSFX;
     void Awake(){player=GetComponent<PlayerController>();}
     void OnEnable(){if(player) player.onDashEnded += OnDashEnd;}
     void OnDisable(){if(player) player.onDashEnded -= OnDashEnd;}
-    public void Configure(int radius,int knockback,GameObject visual){this.radius=radius;this.knockback=knockback;this.visual=visual;}
+    public void Configure(int radius,int knockback,GameObject visual,AudioClip shockwaveSFX){this.radius=radius;this.knockback=knockback;this.visual=visual;this.shockwaveSFX=shockwaveSFX;}
     void OnDashEnd(Vector2Int cell)
     {
         UpgradeEffectUtility.SpawnShockwave(player,cell,visual);
+        if(AudioManager.Instance) AudioManager.Instance.PlaySound(shockwaveSFX,0.5f,0.12f);
         Vector2 size=Vector2.one*(radius*2+1)*player.board.cellSize;
         foreach(var h in Physics2D.OverlapBoxAll(player.board.CellToWorld(cell),size,0f,player.enemyMask))
         {

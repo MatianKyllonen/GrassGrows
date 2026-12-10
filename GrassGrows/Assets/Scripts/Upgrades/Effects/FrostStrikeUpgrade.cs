@@ -11,6 +11,9 @@ public class FrostStrikeUpgrade : Upgrade
     public GameObject frozenEffect;
     [Tooltip("Optional explosion when a frozen enemy dies")]
     public GameObject shatterEffect;
+    public AudioClip frostBuildSFX;
+    public AudioClip freezeSFX;
+    public AudioClip shatterSFX;
 
     // Freeze duration, shatter damage and radius come from the shared StatusStats
 
@@ -18,6 +21,9 @@ public class FrostStrikeUpgrade : Upgrade
     {
         var stats = StatusStats.GetOrAdd(p);
         stats.hasFrost = true;
+        p.frostBuildSFX = frostBuildSFX;
+        p.freezeSFX = freezeSFX;
+        stats.shatterSFX = shatterSFX;
         if (frozenEffect) stats.frozenEffect = frozenEffect;
         if (shatterEffect) stats.shatterEffect = shatterEffect;
 

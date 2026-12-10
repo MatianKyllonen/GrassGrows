@@ -24,3 +24,4 @@ MonoBehaviour:
   baseChance: 0.5
   chancePerStack: 0.15
   burstEffect: {fileID: 6308141023330868754, guid: 02feeb9cf80382343b8c3e339ce95452, type: 3}
+  bleedTickSFX: {fileID: 8300000, guid: 3b617ca33b7edd3468048d10b89e6962, type: 3}

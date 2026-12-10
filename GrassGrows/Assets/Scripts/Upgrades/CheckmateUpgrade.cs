@@ -9,6 +9,7 @@ public class CheckmateUpgrade : Upgrade
     public int radiusUpgradeAt = 3;
     public GameObject markPrefab;        // shown on the marked enemy
     public GameObject explosionPrefab;
+    public AudioClip checkmateSFX;
 
     public override void Apply(PlayerController p, int stack)
     {
@@ -16,7 +17,7 @@ public class CheckmateUpgrade : Upgrade
         if (!fx) fx = p.gameObject.AddComponent<CheckmateEffect>();
 
         int radius = 1 + (radiusUpgradeAt > 0 && stack >= radiusUpgradeAt ? 1 : 0);
-        fx.Configure(baseDamage + (stack - 1) * damagePerStack, radius, markPrefab, explosionPrefab);
+        fx.Configure(baseDamage + (stack - 1) * damagePerStack, radius, markPrefab, explosionPrefab, checkmateSFX);
     }
 
     private void Reset()

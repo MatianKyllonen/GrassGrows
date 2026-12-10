@@ -139,6 +139,12 @@ public class PlayerController : MonoBehaviour
     public AudioClip healSFX;
     public AudioClip hurtSFX;
 
+    [Header("Status Effect Audio")]
+    public AudioClip bleedTickSFX;
+    public AudioClip poisonTickSFX;
+    public AudioClip frostBuildSFX;
+    public AudioClip freezeSFX;
+
 
     // ---------- Public state ----------
 

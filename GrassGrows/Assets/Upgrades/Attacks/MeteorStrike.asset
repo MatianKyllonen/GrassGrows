@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f16ca1cb3fc055438778d207217596f, type: 3}
   m_Name: MeteorStrike
   m_EditorClassIdentifier: Assembly-CSharp::MeteorStrikeUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Meteor Strike
   description: 'A meteor strikes a random enemy and deals area damage every few attacks
 
@@ -26,6 +28,7 @@ MonoBehaviour:
   damagePerStack: 6
   radius: 2
   meteorPrefab: {fileID: 7976963930147729896, guid: 26e568ddea6aaf44d93c06785e534c3a, type: 3}
+  meteorImpactSFX: {fileID: 8300000, guid: 91b575ca48cf00748aba3e926cf8a514, type: 3}
   fireTilePrefab: {fileID: 237527657066440124, guid: 64e0749af0e06134ebcf25109d78e379, type: 3}
   baseFireDuration: 2
   fireDurationPerStack: 0.5

@@ -5,8 +5,11 @@ public class SecondChanceEffect : MonoBehaviour
 {
     private PlayerController player;
     private bool used;
+    private AudioClip blockHitSFX;
 
     public bool IsAvailable => !used;
+
+    public void Configure(AudioClip clip) => blockHitSFX = clip;
 
     private void Awake()
     {
@@ -36,6 +39,9 @@ public class SecondChanceEffect : MonoBehaviour
         used = true;
 
         player.SetHealthAfterSecondChance(1);
+
+        if (AudioManager.Instance)
+            AudioManager.Instance.PlaySound(blockHitSFX, 1f, 0.05f);
 
         return true;
     }

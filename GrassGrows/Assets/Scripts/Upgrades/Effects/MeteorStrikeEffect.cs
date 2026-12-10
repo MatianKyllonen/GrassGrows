@@ -17,6 +17,7 @@ public class MeteorStrikeEffect : MonoBehaviour
     private FireTile fireTilePrefab;
     private float fireDuration;
     private int fireDamage;
+    private AudioClip meteorImpactSFX;
 
     [Header("Meteor Fall")]
     [SerializeField] private float meteorSpawnHeight = 20f;
@@ -47,7 +48,8 @@ public class MeteorStrikeEffect : MonoBehaviour
         GameObject meteor,
         FireTile fireTilePrefab,
         float fireDuration,
-        int fireDamage)
+        int fireDamage,
+        AudioClip meteorImpactSFX)
     {
         this.required = Mathf.Max(1, required);
         this.damage = damage;
@@ -57,6 +59,7 @@ public class MeteorStrikeEffect : MonoBehaviour
         this.fireTilePrefab = fireTilePrefab;
         this.fireDuration = fireDuration;
         this.fireDamage = fireDamage;
+        this.meteorImpactSFX = meteorImpactSFX;
     }
 
     private void OnAttackLanded()
@@ -134,6 +137,8 @@ public class MeteorStrikeEffect : MonoBehaviour
     {
         if (!player || !player.board)
             return;
+
+        if (AudioManager.Instance) AudioManager.Instance.PlaySound(meteorImpactSFX, 0.15f, 0.08f);
 
         Vector2Int center = player.board.WorldToCell(targetPosition);
 

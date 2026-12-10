@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2669665554835124371}
   - component: {fileID: 407417973798510025}
   - component: {fileID: 5973462960545807758}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -178,7 +178,7 @@ GameObject:
   - component: {fileID: 6637211205203523488}
   - component: {fileID: 1879578010217953396}
   - component: {fileID: 6228098064089912235}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: CooldownBG
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -255,7 +255,7 @@ GameObject:
   - component: {fileID: 3717670209310859662}
   - component: {fileID: 4302316982441488838}
   - component: {fileID: 3755477232338595705}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -493,6 +493,10 @@ MonoBehaviour:
   slashSFX: {fileID: 8300000, guid: 72fb789e245055c47b7675fdd92847f2, type: 3}
   healSFX: {fileID: 8300000, guid: d6c1775815ed9d548993f697cb24a9cb, type: 3}
   hurtSFX: {fileID: 8300000, guid: f936ca940c642b147838927b89634b60, type: 3}
+  bleedTickSFX: {fileID: 8300000, guid: 3b617ca33b7edd3468048d10b89e6962, type: 3}
+  poisonTickSFX: {fileID: 8300000, guid: 1bde0f88a66819649bcbf7b711e2c932, type: 3}
+  frostBuildSFX: {fileID: 0}
+  freezeSFX: {fileID: 0}
   allowOverheal: 0
 --- !u!61 &5232501228608823360
 BoxCollider2D:
