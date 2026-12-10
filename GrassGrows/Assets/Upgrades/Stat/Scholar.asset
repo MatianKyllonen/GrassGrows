@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14e12d720d58fbd4eb889e3863ddfd50, type: 3}
   m_Name: Scholar
   m_EditorClassIdentifier: Assembly-CSharp::ScholarUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Scholar
   description: More XP from kills
   icon: {fileID: 21300000, guid: 75679a14914044f4680d012ce368e971, type: 3}
-  maxStacks: 5
+  maxStacks: 3
   rarity: 0
   bonusPerStack: 0.08

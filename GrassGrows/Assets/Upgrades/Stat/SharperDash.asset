@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 534ea70ff377a9d41882cdc720eed484, type: 3}
   m_Name: SharperDash
   m_EditorClassIdentifier: Assembly-CSharp::StatUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Sharper Dash
   description: Increases dash damage
   icon: {fileID: 21300000, guid: 3b02024558a55cc4d8d671c791c11283, type: 3}
-  maxStacks: 5
+  maxStacks: 3
   rarity: 0
   stat: 1
   amount: 5

@@ -12,15 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d18869a24d9c0fd48b4405c4e81b8d44, type: 3}
   m_Name: EmergencyHeal
   m_EditorClassIdentifier: Assembly-CSharp::EmergencyHealUpgrade
-  title: Emergency Heal
+  requiredUpgrades: []
+  RequireAny: 0
+  title: Emergency Sushi
   description: 'When health drops to 25% or below, heal for 1
 
-    (Once per level)
-
-
-    <i>stacks Increase treshold by 5%'
-  icon: {fileID: 0}
-  maxStacks: 3
+    (Once per level)'
+  icon: {fileID: 21300000, guid: c802daa94c78f324db826c75a4e9f016, type: 3}
+  maxStacks: 1
   rarity: 2
   baseThreshold: 0.25
   thresholdPerStack: 0.05

@@ -1,18 +1,34 @@
 using UnityEngine;
+
 [CreateAssetMenu(menuName = "Upgrades/Frost Strike")]
 public class FrostStrikeUpgrade : Upgrade
 {
-    [Range(0, 1)] public float baseChance = .2f, chancePerStack = .05f;
-    public float baseDuration = 1.5f, durationPerStack = .5f, baseSlow = .25f, slowPerStack = .1f;
+    [Tooltip("Frost added by every hit. 100 freezes, so 34 freezes on the third hit.")]
+    public float baseBuildup = 34f;
+    public float buildupPerStack = 12f;
+
+    [Tooltip("Optional effect shown on a frozen enemy")]
+    public GameObject frozenEffect;
+    [Tooltip("Optional explosion when a frozen enemy dies")]
+    public GameObject shatterEffect;
+
+    // Freeze duration, shatter damage and radius come from the shared StatusStats
+
     public override void Apply(PlayerController p, int stack)
     {
-        var fx = p.GetComponent<FrostStrikeEffect>() ?? p.gameObject.AddComponent<FrostStrikeEffect>();
-        fx.Configure(Mathf.Clamp01(baseChance + (stack - 1) * chancePerStack),
-            baseDuration + (stack - 1) * durationPerStack, Mathf.Clamp(baseSlow + (stack - 1) * slowPerStack, .05f, .9f));
+        var stats = StatusStats.GetOrAdd(p);
+        stats.hasFrost = true;
+        if (frozenEffect) stats.frozenEffect = frozenEffect;
+        if (shatterEffect) stats.shatterEffect = shatterEffect;
+
+        StatusOnHitEffect.GetOrAdd(p).SetFrost(baseBuildup + (stack - 1) * buildupPerStack);
     }
 
-    private void OnValidate()
+    private void Reset()
     {
-
+        title = "Frost Strike";
+        description = "Attacks build up frost. Frosty enemies slow down, then freeze solid.\nFrozen enemies explode when they die.";
+        rarity = Rarity.Rare;
+        maxStacks = 3;
     }
 }

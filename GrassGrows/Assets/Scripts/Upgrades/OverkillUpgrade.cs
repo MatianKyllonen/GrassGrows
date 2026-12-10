@@ -8,6 +8,7 @@ public class OverkillUpgrade : Upgrade
     [Tooltip("Splash radius grows by 1 at this stack (0 = never)")]
     public int radiusUpgradeAt = 3;
     public GameObject splashVisual;
+    public GameObject upgradedSplashVisual;
 
     public override void Apply(PlayerController p, int stack)
     {
@@ -15,7 +16,7 @@ public class OverkillUpgrade : Upgrade
         if (!fx) fx = p.gameObject.AddComponent<OverkillEffect>();
 
         int radius = 1 + (radiusUpgradeAt > 0 && stack >= radiusUpgradeAt ? 1 : 0);
-        fx.Configure(baseFraction + (stack - 1) * fractionPerStack, radius, splashVisual);
+        fx.Configure(baseFraction + (stack - 1) * fractionPerStack, radius, splashVisual, upgradedSplashVisual);
     }
 
     private void Reset()

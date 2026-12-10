@@ -8,16 +8,18 @@ public class OverkillEffect : MonoBehaviour
     private float fraction = 0.5f;
     private int radius = 1;
     private GameObject visual;
+    private GameObject upgradeVisual;
 
     private void Awake() => player = GetComponent<PlayerController>();
     private void OnEnable() => Enemy.AnyEnemyOverkilled += OnOverkill;
     private void OnDisable() => Enemy.AnyEnemyOverkilled -= OnOverkill;
 
-    public void Configure(float fraction, int radius, GameObject visual)
+    public void Configure(float fraction, int radius, GameObject visual, GameObject upgradeVisual)
     {
         this.fraction = fraction;
         this.radius = radius;
         this.visual = visual;
+        this.upgradeVisual = upgradeVisual;
     }
 
     private void OnOverkill(Enemy dead, int excess)
@@ -31,13 +33,16 @@ public class OverkillEffect : MonoBehaviour
 
         depth++;
         for (int x = -radius; x <= radius; x++)
-        for (int y = -radius; y <= radius; y++)
-        {
-            if (x == 0 && y == 0) continue;
-            UpgradeEffectUtility.DamageCell(player, centre + new Vector2Int(x, y), damage);
-        }
+            for (int y = -radius; y <= radius; y++)
+            {
+                if (x == 0 && y == 0) continue;
+                UpgradeEffectUtility.DamageCell(player, centre + new Vector2Int(x, y), damage);
+            }
         depth--;
 
-        UpgradeEffectUtility.SpawnShockwave(player, centre, visual);
+        if (radius > 1)
+            UpgradeEffectUtility.SpawnShockwave(player, centre, upgradeVisual);
+        else
+            UpgradeEffectUtility.SpawnShockwave(player, centre, visual);
     }
 }

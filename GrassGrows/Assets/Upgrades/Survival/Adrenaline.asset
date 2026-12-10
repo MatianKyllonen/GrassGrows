@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 512d922e490619b4ea8c8c3807a79267, type: 3}
   m_Name: Adrenaline
   m_EditorClassIdentifier: Assembly-CSharp::AdrenalineUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Adrenaline
   description: Taking a hit refreshes your dash and briefly speeds you up.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ee57dfb7541b13342bbfe89a4a2ed9bf, type: 3}
   maxStacks: 3
   rarity: 1
   baseBoost: 0.3

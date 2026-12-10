@@ -12,15 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab591fc82c53c84c9159b71250cc9da, type: 3}
   m_Name: Overkill
   m_EditorClassIdentifier: Assembly-CSharp::OverkillUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Overkill
   description: 'Excess damage on a kill splashes to nearby enemies for half the damage
 
 
-    <i>Stacks Increase damage fraction'
-  icon: {fileID: 0}
+    <i>Stacks Increase damage final stack increases range'
+  icon: {fileID: 21300000, guid: e9a9e91aa06058145b46f85a87811d8c, type: 3}
   maxStacks: 3
   rarity: 1
   baseFraction: 0.5
   fractionPerStack: 0.25
   radiusUpgradeAt: 3
   splashVisual: {fileID: 6308141023330868754, guid: ac6f2a2ffcd11694aade719178c0f8f7, type: 3}
+  upgradedSplashVisual: {fileID: 6308141023330868754, guid: 170eacdb2a64fb949b1014d3c5335bea, type: 3}

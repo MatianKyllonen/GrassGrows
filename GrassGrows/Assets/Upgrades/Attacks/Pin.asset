@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bad25d924dccee3418d014bc82a2431a, type: 3}
   m_Name: Pin
   m_EditorClassIdentifier: Assembly-CSharp::PinUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Pin
   description: 'Your attacks stun enemies in place for a moment.
 
 
     <i>Stacks incrase stun time'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2133ce2eb049e94468094860d9662d15, type: 3}
   maxStacks: 3
   rarity: 1
   baseDuration: 0.15

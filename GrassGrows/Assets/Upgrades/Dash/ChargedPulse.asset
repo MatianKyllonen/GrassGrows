@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f576ceb013cd86d4b91b66baad11f360, type: 3}
   m_Name: ChargedPulse
   m_EditorClassIdentifier: Assembly-CSharp::ChargedPulseUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Charged Pulse
   description: While charging a dash, you pulse damage to adjacent enemies.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d18863d29d8a463409eb4a62f53dd4bf, type: 3}
   maxStacks: 3
   rarity: 1
   baseInterval: 1

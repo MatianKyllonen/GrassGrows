@@ -26,6 +26,12 @@ public static class UpgradePoolIcons
         if (!upgrade)
             return;
 
+        // Independently show a warning if the upgrade has no icon assigned.
+        if (!upgrade.icon)
+        {
+            DrawMissingIconWarning(rect);
+        }
+
         bool inPool = false;
         bool inTesting = false;
         int poolOccurrences = 0;
@@ -108,5 +114,24 @@ public static class UpgradePoolIcons
         };
 
         GUI.Label(badge, label, style);
+    }
+
+    private static void DrawMissingIconWarning(Rect rect)
+    {
+        float size = 18f;
+
+        Rect warningRect = new Rect(
+            rect.xMax - size - 2f,
+            rect.yMax - size - 1f,
+            size,
+            size
+        );
+
+        GUIContent warningIcon =
+            EditorGUIUtility.IconContent("console.warnicon.sml");
+
+        warningIcon.tooltip = "This upgrade has no icon assigned!";
+
+        GUI.Label(warningRect, warningIcon);
     }
 }

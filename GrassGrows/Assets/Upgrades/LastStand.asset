@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1caa6c047e9e8814a95fb3bfd3f0fb1a, type: 3}
   m_Name: LastStand
   m_EditorClassIdentifier: Assembly-CSharp::LastStandUpgrade
-  title: Last Stand
+  requiredUpgrades: []
+  RequireAny: 0
+  title: Final Straw
   description: While at 1 health, you deal double damage.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 96c3a84258364284cba87af01f5d2556, type: 3}
   maxStacks: 1
   rarity: 2
   multiplier: 2

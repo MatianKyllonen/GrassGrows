@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 534ea70ff377a9d41882cdc720eed484, type: 3}
   m_Name: DashCooldown
   m_EditorClassIdentifier: Assembly-CSharp::StatUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
   title: Faster Reflexes
   description: You can dash more often
   icon: {fileID: 21300000, guid: 68453b03ee70e914285ee27257798ef4, type: 3}
-  maxStacks: 5
+  maxStacks: 3
+  rarity: 0
   stat: 5
   amount: 0.15

@@ -19,8 +19,8 @@ public static class UpgradeEffectUtility
     {
         if (!player || !player.board) return;
         for (int x = -radius; x <= radius; x++)
-        for (int y = -radius; y <= radius; y++)
-            DamageCell(player, center + new Vector2Int(x, y), damage);
+            for (int y = -radius; y <= radius; y++)
+                DamageCell(player, center + new Vector2Int(x, y), damage);
     }
 
 

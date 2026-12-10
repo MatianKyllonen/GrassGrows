@@ -14,6 +14,8 @@ public class Enemy : MonoBehaviour, IDamageable
     public UnityEvent onHit;
     public UnityEvent onDeath;
 
+    public bool immovable = false;
+
     // Events used by upgrade effects.
     public static event System.Action<Enemy> AnyEnemyDied;
     public static event System.Action<Enemy, int> AnyEnemyHit;
@@ -62,6 +64,8 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (IsDead || damage <= 0)
             return;
+
+        damage = DamageModifiers.Apply(damage);
 
         int previousHealth = health;
 
@@ -125,7 +129,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public void ApplyStun(float duration)
     {
-        if (IsDead || movement == null)
+        if (IsDead || movement == null || immovable)
             return;
 
         if (stunEffect)
@@ -139,6 +143,7 @@ public class Enemy : MonoBehaviour, IDamageable
             go.transform.SetParent(transform);
             Destroy(go, duration);
         }
+
 
         movement.ApplyStun(duration);
     }
