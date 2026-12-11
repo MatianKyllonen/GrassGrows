@@ -1,11 +1,18 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyArrow : MonoBehaviour
 {
+    private static readonly List<EnemyArrow> activeArrows =
+        new List<EnemyArrow>();
+
     private BoardGrid board;
     private PlayerController player;
+
     private Vector2Int dir, cell;
     private Vector3 targetPos;
+
     private int stepsLeft;
     private float speed;
     private bool ready;
@@ -14,19 +21,46 @@ public class EnemyArrow : MonoBehaviour
     public AudioClip hitPlayerSFX;
     public AudioClip impactSFX;
 
-    public void Init(BoardGrid board, PlayerController player, Vector2Int startCell,
-                     Vector2Int dir, int range, float speed)
+    private void OnEnable()
+    {
+        activeArrows.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        activeArrows.Remove(this);
+    }
+
+    // Called whenever the player enters a grid cell.
+    public static void CheckPlayerCell(Vector2Int playerCell)
+    {
+        for (int i = activeArrows.Count - 1; i >= 0; i--)
+        {
+            EnemyArrow arrow = activeArrows[i];
+
+            if (!arrow || !arrow.ready)
+                continue;
+
+            if (arrow.cell == playerCell)
+                arrow.HitPlayer();
+        }
+    }
+
+    public void Init(
+        BoardGrid board,
+        PlayerController player,
+        Vector2Int startCell,
+        Vector2Int dir,
+        int range,
+        float speed)
     {
         this.board = board;
         this.player = player;
         this.dir = dir;
         this.speed = speed;
-        cell = startCell;
-        stepsLeft = range + 5;
 
-        // Point the sprite along the diagonal
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0f, 0f, 0);
+        cell = startCell;
+        stepsLeft = range + 25;
 
         ready = true;
         Advance();
@@ -36,51 +70,78 @@ public class EnemyArrow : MonoBehaviour
     {
         Vector2Int next = cell + dir;
 
-        // Out of range, wall or board edge
         if (stepsLeft <= 0 || board.IsBlocked(next))
         {
-            if (AudioManager.Instance) AudioManager.Instance.PlaySound(impactSFX, 0.2f, 0.1f);
+            if (AudioManager.Instance)
+                AudioManager.Instance.PlaySound(
+                    impactSFX, 0.2f, 0.1f);
+
+            ready = false;
             Destroy(gameObject);
             return;
         }
 
         cell = next;
         stepsLeft--;
-        targetPos = board.CellToWorld(cell, transform.position.z);
+
+        targetPos = board.CellToWorld(
+            cell, transform.position.z);
     }
 
     private void Update()
     {
-        if (!ready) return;
+        if (!ready)
+            return;
 
-        if (player.IsDead)
+        if (!player || player.IsDead)
         {
+            ready = false;
             Destroy(gameObject);
             return;
         }
 
-        float distanceMultiplier = dir.x != 0 && dir.y != 0
-            ? 1.41421356f
-            : 1f;
+        float distanceMultiplier =
+            dir.x != 0 && dir.y != 0 ? 1.41421356f : 1f;
 
         transform.position = Vector3.MoveTowards(
             transform.position,
             targetPos,
-            speed * board.cellSize * distanceMultiplier * Time.deltaTime
+            speed * board.cellSize *
+            distanceMultiplier * Time.deltaTime
         );
 
-        if ((transform.position - targetPos).sqrMagnitude > 0.0001f) return;
+        if ((transform.position - targetPos).sqrMagnitude > 0.0001f)
+            return;
 
-        // Arrived on a square
         if (player.Cell == cell)
         {
-            bool canHit = !player.IsDead && !player.IsDashing && !player.IsInvincible;
-            player.TakeHit();
-            if (canHit && AudioManager.Instance) AudioManager.Instance.PlaySound(hitPlayerSFX, 0.55f, 0.05f);
-            Destroy(gameObject);
+            HitPlayer();
             return;
         }
 
         Advance();
+    }
+
+    private void HitPlayer()
+    {
+        if (!ready)
+            return;
+
+        bool canHit = player &&
+                      !player.IsDead &&
+                      !player.IsDashing &&
+                      !player.IsInvincible;
+
+        if (canHit)
+        {
+            player.TakeHit();
+
+            if (AudioManager.Instance)
+                AudioManager.Instance.PlaySound(
+                    hitPlayerSFX, 0.55f, 0.05f);
+        }
+
+        ready = false;
+        Destroy(gameObject);
     }
 }

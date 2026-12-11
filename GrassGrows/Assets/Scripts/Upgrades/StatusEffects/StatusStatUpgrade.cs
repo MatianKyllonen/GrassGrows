@@ -1,18 +1,18 @@
+
 using UnityEngine;
 
-// One class for every "improve a status" card. Make one asset per card.
 [CreateAssetMenu(menuName = "Upgrades/Status Stat Upgrade")]
 public class StatusStatUpgrade : Upgrade
 {
     public StatusStat stat;
 
-    [Tooltip("Flat for damage and radius, seconds for durations, a fraction for FrostBuildup (0.25 = +25%)")]
+    [Tooltip("Flat amount added to the selected status stat.")]
     public float amount = 1f;
 
     [Tooltip("Builds the card text from stat and amount")]
     public bool autoDescription = true;
 
-    [Tooltip("Only offer this card once you own a source of that status. Turn off for testing.")]
+    [Tooltip("Only offer this card once you own a source of that status.")]
     public bool onlyWithSource = true;
 
     public override bool IsAvailable(PlayerController p)
@@ -24,7 +24,7 @@ public class StatusStatUpgrade : Upgrade
         switch (stat)
         {
             case StatusStat.BleedDamage:
-            case StatusStat.BleedDuration:
+            case StatusStat.MaxBleedStacks:
                 return s.hasBleed;
 
             case StatusStat.PoisonDamage:
@@ -49,29 +49,37 @@ public class StatusStatUpgrade : Upgrade
         float abs = Mathf.Abs(amount);
 
         string value;
-        if (stat == StatusStat.FrostBuildup) value = Mathf.RoundToInt(abs * 100f) + "%";
-        else if (IsDuration(stat)) value = abs.ToString("0.##") + "s";
-        else value = abs.ToString("0.##");
+
+        if (stat == StatusStat.FrostBuildup)
+            value = Mathf.RoundToInt(abs * 100f) + "%";
+        else if (IsDuration(stat))
+            value = abs.ToString("0.##") + "s";
+        else
+            value = Mathf.RoundToInt(abs).ToString();
 
         string text = $"{sign}{value} {Label(stat)}";
-        return string.IsNullOrEmpty(description) ? text : text + "\n" + description;
+
+        return string.IsNullOrEmpty(description)
+            ? text
+            : text + "\n" + description;
     }
 
     private static bool IsDuration(StatusStat s) =>
-        s == StatusStat.BleedDuration || s == StatusStat.PoisonDuration || s == StatusStat.FreezeDuration;
+        s == StatusStat.PoisonDuration ||
+        s == StatusStat.FreezeDuration;
 
     public static string Label(StatusStat s)
     {
         switch (s)
         {
-            case StatusStat.BleedDamage:    return "Bleed Damage";
-            case StatusStat.BleedDuration:  return "Bleed Duration";
-            case StatusStat.PoisonDamage:   return "Poison Damage";
+            case StatusStat.BleedDamage: return "Bleed Damage";
+            case StatusStat.MaxBleedStacks: return "Max Bleed Stacks";
+            case StatusStat.PoisonDamage: return "Poison Damage";
             case StatusStat.PoisonDuration: return "Poison Duration";
             case StatusStat.FreezeDuration: return "Freeze Duration";
-            case StatusStat.FrostBuildup:   return "Frost Buildup";
-            case StatusStat.ShatterDamage:  return "Shatter Damage";
-            case StatusStat.ShatterRadius:  return "Shatter Radius";
+            case StatusStat.FrostBuildup: return "Frost Buildup";
+            case StatusStat.ShatterDamage: return "Shatter Damage";
+            case StatusStat.ShatterRadius: return "Shatter Radius";
             default: return s.ToString();
         }
     }

@@ -61,22 +61,23 @@ public class ArcherMovement : EnemyMovement
         while (true)
         {
             yield return new WaitForSeconds(rest);
-            if (player.IsDead) yield break;
+
+            if (player.IsDead)
+                yield break;
 
             int dist = Cheb(cell, player.Cell);
             bool canShoot = TryGetShot(out Vector2Int shotDir);
             Vector2Int step = BestStep();
 
-            // Shoot early if the player is lined up and in range.
-            // Otherwise, force a shot after the maximum number of steps.
             bool forcedShot = stepsTaken >= maxStepsBeforeShooting;
 
+            // Shoot if lined up, or if forced to shoot.
             if ((canShoot && dist >= minDistance) || forcedShot)
             {
                 if (!canShoot)
                     shotDir = GetDirectionToPlayer();
 
-                if (shotDir != Vector2Int.zero)
+                if (shotDir != Vector2Int.zero && DirAllowed(shotDir))
                 {
                     yield return Shoot(shotDir);
                     stepsTaken = 0;
@@ -84,40 +85,81 @@ public class ArcherMovement : EnemyMovement
                 }
             }
 
-            if (step == cell) continue;
+            // If no improving position exists, choose any valid neighboring cell.
+            if (step == cell)
+                step = RandomValidStep();
+
+            if (step == cell)
+            {
+                // No valid neighboring cells exist.
+                // Wait for the next turn rather than attempting an invalid move.
+                continue;
+            }
 
             Vector2Int intent = step;
 
             yield return Wait(reactionDelay);
-            if (player.IsDead) yield break;
+
+            if (player.IsDead)
+                yield break;
 
             bool shifted = waitShift != Vector2Int.zero;
-            if (shifted) intent += waitShift;
 
-            if (intent == cell) continue;
+            if (shifted)
+                intent += waitShift;
 
-            if (intent == player.Cell || !CanEnter(intent))
+            if (intent == cell)
+                intent = RandomValidStep();
+
+            if (intent == cell || intent == player.Cell || !CanEnter(intent))
             {
-                if (shifted) yield return HopInPlace(moveTime);
-                continue;
+                // The original target may have become blocked during the reaction delay.
+                // Try another neighboring cell.
+                intent = RandomValidStep();
+
+                if (intent == cell || intent == player.Cell || !CanEnter(intent))
+                    continue;
             }
 
             yield return Move(intent, moveTime);
 
-            // Count only successfully completed steps.
             stepsTaken++;
         }
+    }
+
+    private Vector2Int RandomValidStep()
+    {
+        List<Vector2Int> valid = new List<Vector2Int>();
+
+        foreach (var n in Neighbours)
+        {
+            Vector2Int c = cell + n;
+
+            if (c == player.Cell || !CanEnter(c))
+                continue;
+
+            valid.Add(c);
+        }
+
+        if (valid.Count == 0)
+            return cell;
+
+        return valid[Random.Range(0, valid.Count)];
     }
 
     // ---------- Shooting ----------
 
     private IEnumerator Shoot(Vector2Int dir)
     {
-        if (!DirAllowed(dir)) yield break;
+        if (!DirAllowed(dir))
+            yield break;
+
         FacePlayer();
 
         Color original = sprite ? sprite.color : Color.white;
-        if (sprite) sprite.color = Color.red;
+
+        if (sprite)
+            sprite.color = Color.red;
 
         var markers = new List<GameObject>();
 
@@ -128,7 +170,9 @@ public class ArcherMovement : EnemyMovement
             for (int i = 0; i < maxRange; i++)
             {
                 c += dir;
-                if (board.IsBlocked(c)) break;
+
+                if (board.IsBlocked(c))
+                    break;
 
                 markers.Add(Instantiate(
                     pathMarker,
@@ -143,8 +187,11 @@ public class ArcherMovement : EnemyMovement
         foreach (var m in markers)
             if (m) Destroy(m);
 
-        if (sprite) sprite.color = original;
-        if (player.IsDead) yield break;
+        if (sprite)
+            sprite.color = original;
+
+        if (player.IsDead)
+            yield break;
 
         if (arrowPrefab)
         {
@@ -200,17 +247,28 @@ public class ArcherMovement : EnemyMovement
         dir = Vector2Int.zero;
 
         Vector2Int d = player.Cell - cell;
-        if (d == Vector2Int.zero) return false;
+
+        if (d == Vector2Int.zero)
+            return false;
 
         bool diagonal = d.x != 0 && Mathf.Abs(d.x) == Mathf.Abs(d.y);
         bool orthogonal = (d.x == 0) != (d.y == 0);
-        if (!diagonal && !orthogonal) return false;
 
-        Vector2Int candidate = new Vector2Int((int)Mathf.Sign(d.x), (int)Mathf.Sign(d.y));
-        if (!DirAllowed(candidate)) return false;
+        if (!diagonal && !orthogonal)
+            return false;
+
+        Vector2Int candidate = new Vector2Int(
+            (int)Mathf.Sign(d.x),
+            (int)Mathf.Sign(d.y)
+        );
+
+        if (!DirAllowed(candidate))
+            return false;
 
         int dist = Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
-        if (dist > maxRange || !LineClear(cell, candidate, dist)) return false;
+
+        if (dist > maxRange || !LineClear(cell, candidate, dist))
+            return false;
 
         dir = candidate;
         return true;
@@ -221,16 +279,21 @@ public class ArcherMovement : EnemyMovement
     private float Score(Vector2Int c)
     {
         Vector2Int d = player.Cell - c;
+
         int dist = Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
 
         float s = Mathf.Abs(dist - preferredDistance);
-        if (dist < minDistance) s += 3f;
-        if (dist > maxRange) s += 2f;
+
+        if (dist < minDistance)
+            s += 3f;
+
+        if (dist > maxRange)
+            s += 2f;
 
         if (dist >= minDistance && HasShotFrom(c))
-            s -= 2f;                                  // a shot would hit from here
+            s -= 2f;
         else
-            s += 0.6f * AlignmentOffset(d);           // pull toward the nearest allowed line
+            s += 0.6f * AlignmentOffset(d);
 
         return s;
     }
@@ -271,54 +334,89 @@ public class ArcherMovement : EnemyMovement
     private static int Cheb(Vector2Int a, Vector2Int b)
     {
         Vector2Int d = a - b;
+
         return Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
     }
 
     private static readonly Vector2Int[] OrthDirs =
-    { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
+    {
+        new Vector2Int(1, 0),
+        new Vector2Int(-1, 0),
+        new Vector2Int(0, 1),
+        new Vector2Int(0, -1)
+    };
+
     private static readonly Vector2Int[] DiagDirs =
-        { new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1) };
+    {
+        new Vector2Int(1, 1),
+        new Vector2Int(1, -1),
+        new Vector2Int(-1, 1),
+        new Vector2Int(-1, -1)
+    };
 
     private bool DirAllowed(Vector2Int d)
     {
-        if (d == Vector2Int.zero) return false;
+        if (d == Vector2Int.zero)
+            return false;
+
         bool diagonal = d.x != 0 && d.y != 0;
+
         return diagonal ? allowDiagonalShots : allowOrthogonalShots;
     }
 
     private bool LineClear(Vector2Int from, Vector2Int dir, int dist)
     {
         for (int i = 1; i < dist; i++)
-            if (board.IsBlocked(from + dir * i)) return false;
+        {
+            if (board.IsBlocked(from + dir * i))
+                return false;
+        }
+
         return true;
     }
 
-    // Is the player on one of the allowed firing lines from square c, in range and unobstructed?
     private bool HasShotFrom(Vector2Int c)
     {
         Vector2Int d = player.Cell - c;
-        if (d == Vector2Int.zero) return false;
+
+        if (d == Vector2Int.zero)
+            return false;
 
         bool diagonal = d.x != 0 && Mathf.Abs(d.x) == Mathf.Abs(d.y);
         bool orthogonal = (d.x == 0) != (d.y == 0);
-        if (!diagonal && !orthogonal) return false;
 
-        Vector2Int dir = new Vector2Int((int)Mathf.Sign(d.x), (int)Mathf.Sign(d.y));
-        if (!DirAllowed(dir)) return false;
+        if (!diagonal && !orthogonal)
+            return false;
+
+        Vector2Int dir = new Vector2Int(
+            (int)Mathf.Sign(d.x),
+            (int)Mathf.Sign(d.y)
+        );
+
+        if (!DirAllowed(dir))
+            return false;
 
         int dist = Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
-        if (dist > maxRange) return false;
+
+        if (dist > maxRange)
+            return false;
 
         return LineClear(c, dir, dist);
     }
 
-    // How many squares off the nearest allowed firing line this offset is (0 = lined up)
     private float AlignmentOffset(Vector2Int d)
     {
-        int ax = Mathf.Abs(d.x), ay = Mathf.Abs(d.y);
+        int ax = Mathf.Abs(d.x);
+        int ay = Mathf.Abs(d.y);
+
         float best = float.MaxValue;
-        if (allowOrthogonalShots) best = Mathf.Min(best, Mathf.Min(ax, ay));
-        if (allowDiagonalShots) best = Mathf.Min(best, Mathf.Abs(ax - ay));
+
+        if (allowOrthogonalShots)
+            best = Mathf.Min(best, Mathf.Min(ax, ay));
+
+        if (allowDiagonalShots)
+            best = Mathf.Min(best, Mathf.Abs(ax - ay));
+
         return best == float.MaxValue ? 0f : best;
     }
 }

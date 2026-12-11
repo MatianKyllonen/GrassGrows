@@ -103,7 +103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc61def22b4d8e848aaf799ed1ed0e38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  maxHealth: 40
+  maxHealth: 50
   xpValue: 60
   onHit:
     m_PersistentCalls:
@@ -147,7 +147,7 @@ MonoBehaviour:
   knockbackTime: 0.12
   knockbackPause: 0.1
   knockbackResistance: 0
-  maxRange: 6
+  maxRange: 10
   minDistance: 3
   preferredDistance: 4
   allowDiagonalShots: 1
@@ -159,7 +159,7 @@ MonoBehaviour:
   reactionDelay: 0.3
   moveTime: 0.45
   arrowPrefab: {fileID: 2276598742441224787, guid: a6b31db1ec49e884cb50575492ba374e, type: 3}
-  arrowSpeed: 2
+  arrowSpeed: 2.5
   pathMarker: {fileID: 0}
   shootSFX: {fileID: 0}
 --- !u!61 &3101173720227060465

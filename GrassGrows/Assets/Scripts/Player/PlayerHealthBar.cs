@@ -229,6 +229,9 @@ public class PlayerHealthBar : MonoBehaviour
 
             Image newPip = newHeart.GetComponent<Image>();
 
+            // New maximum-health hearts should always use the normal sprite.
+            newPip.sprite = normalHeartSprite;
+
             Prepare(newPip);
             allPips.Add(newPip);
         }

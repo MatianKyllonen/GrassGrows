@@ -1,26 +1,33 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
-// Shows status icons above an enemy. Added automatically the first time an icon is set,
-// so enemy prefabs need no setup. Icons are plain sprites, so there is no Canvas per enemy.
 public class StatusEffectDisplay : MonoBehaviour
 {
     private class Entry
     {
         public Transform root;
         public SpriteRenderer icon, barBack, bar;
+        public TextMesh countText;
         public Color baseColor;
         public Color barColor;
-        public float fill = 1f;        // below 1 shows a small bar under the icon (frost build-up)
-        public float remaining = -1f;  // seconds left, -1 = no timer. Blinks when low.
+        public float fill = 1f;
+        public float remaining = -1f;
+        public int count;
         public float age;
         public float pulse;
     }
 
-    private const float BarHeight = 0.05f;
-    private static Sprite whiteSprite;
 
-    private readonly Dictionary<StatusIconType, Entry> entries = new Dictionary<StatusIconType, Entry>();
+
+    private const float BarHeight = 0.05f;
+    private const int WorldUILayer = 6;
+    private static Sprite whiteSprite;
+    private static Material unlitMaterial;
+
+
+    private readonly Dictionary<StatusIconType, Entry> entries =
+        new Dictionary<StatusIconType, Entry>();
 
     private StatusIconLibrary lib;
     private SpriteRenderer enemySprite;
@@ -32,34 +39,46 @@ public class StatusEffectDisplay : MonoBehaviour
     {
         if (!e.TryGetComponent(out StatusEffectDisplay d))
             d = e.gameObject.AddComponent<StatusEffectDisplay>();
+
         return d;
     }
 
     private void Awake()
     {
         lib = StatusIconLibrary.Instance;
-
-        // Found BEFORE the icon objects exist, so we never pick one of our own icons
         enemySprite = GetComponentInChildren<SpriteRenderer>();
 
         container = new GameObject("StatusIcons").transform;
         container.SetParent(transform, false);
+
+        SetLayerRecursively(container.gameObject, 6);
     }
 
     // ---------- API ----------
 
-    // Safe to call every frame. Creates the icon the first time.
-    public void SetIcon(StatusIconType type, float fill = 1f, float remaining = -1f)
+    public void SetIcon(
+        StatusIconType type,
+        float fill = 1f,
+        float remaining = -1f,
+        int count = 0)
     {
         if (!entries.TryGetValue(type, out var e))
         {
             e = CreateEntry(type);
+            SetLayerRecursively(e.root.gameObject, WorldUILayer);
             entries[type] = e;
             layoutDirty = true;
         }
 
         e.fill = Mathf.Clamp01(fill);
         e.remaining = remaining;
+        e.count = count;
+
+        if (e.countText)
+        {
+            e.countText.text = count > 0 ? count.ToString() : "";
+            e.countText.gameObject.SetActive(count > 0);
+        }
     }
 
     public void RemoveIcon(StatusIconType type)
@@ -71,12 +90,13 @@ public class StatusEffectDisplay : MonoBehaviour
         layoutDirty = true;
     }
 
-    public bool HasIcon(StatusIconType type) => entries.ContainsKey(type);
+    public bool HasIcon(StatusIconType type) =>
+        entries.ContainsKey(type);
 
-    // A quick pop, used when a status deals damage
     public void Pulse(StatusIconType type)
     {
-        if (entries.TryGetValue(type, out var e)) e.pulse = 1f;
+        if (entries.TryGetValue(type, out var e))
+            e.pulse = 1f;
     }
 
     // ---------- Building ----------
@@ -91,12 +111,21 @@ public class StatusEffectDisplay : MonoBehaviour
         tex.filterMode = FilterMode.Point;
         tex.hideFlags = HideFlags.HideAndDontSave;
 
-        whiteSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        whiteSprite = Sprite.Create(
+            tex,
+            new Rect(0, 0, 1, 1),
+            new Vector2(0.5f, 0.5f),
+            1f);
+
         whiteSprite.hideFlags = HideFlags.HideAndDontSave;
         return whiteSprite;
     }
 
-    private SpriteRenderer MakeRenderer(string name, Transform parent, Sprite sprite, int orderOffset)
+    private SpriteRenderer MakeRenderer(
+        string name,
+        Transform parent,
+        Sprite sprite,
+        int orderOffset)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -105,7 +134,10 @@ public class StatusEffectDisplay : MonoBehaviour
         sr.sprite = sprite;
         sr.sortingLayerID = SortingLayer.NameToID(lib.sortingLayerName);
         sr.sortingOrder = lib.sortingOrder + orderOffset;
-        if (lib.material) sr.sharedMaterial = lib.material;
+
+        if (lib.material)
+            sr.sharedMaterial = lib.material;
+
         return sr;
     }
 
@@ -120,21 +152,51 @@ public class StatusEffectDisplay : MonoBehaviour
         Sprite art = lib.GetSprite(type);
         Color tint = lib.GetColor(type);
 
-        // Icon, scaled to iconSize whatever the sprite's pixels-per-unit is
-        e.icon = MakeRenderer("Icon", e.root, art ? art : White(), 0);
+        e.icon = MakeRenderer(
+            "Icon", e.root, art ? art : White(), 0);
+
         Vector2 size = e.icon.sprite.bounds.size;
         float largest = Mathf.Max(size.x, size.y, 0.0001f);
-        e.icon.transform.localScale = Vector3.one * (lib.iconSize / largest);
+        e.icon.transform.localScale =
+            Vector3.one * (lib.iconSize / largest);
+
         e.baseColor = art ? Color.white : tint;
         e.icon.color = e.baseColor;
 
-        // Small bar under the icon (only visible while fill < 1)
+        // Stack counter, positioned in the centre of the icon.
+        var textObject = new GameObject("StackCount");
+        textObject.transform.SetParent(e.root, false);
+        textObject.transform.localPosition = new Vector3(0f, 0f, -0.05f);
+
+        e.countText = textObject.AddComponent<TextMesh>();
+        e.countText.text = "";
+        e.countText.anchor = TextAnchor.MiddleCenter;
+        e.countText.alignment = TextAlignment.Center;
+        e.countText.fontSize = 64;
+        e.countText.characterSize = lib.iconSize * 0.45f;
+        e.countText.fontStyle = FontStyle.Bold;
+        e.countText.color = Color.white;
+
+        if (e.countText.GetComponent<MeshRenderer>())
+        {
+            var textRenderer = e.countText.GetComponent<MeshRenderer>();
+            textRenderer.sortingLayerID =
+                SortingLayer.NameToID(lib.sortingLayerName);
+            textRenderer.sortingOrder = lib.sortingOrder + 2;
+        }
+
+        textObject.SetActive(false);
+
         float barY = -(lib.iconSize * 0.5f + BarHeight + 0.01f);
 
-        e.barBack = MakeRenderer("BarBack", e.root, White(), 0);
+        e.barBack = MakeRenderer(
+            "BarBack", e.root, White(), 0);
+
         e.barBack.color = new Color(0f, 0f, 0f, 0.6f);
-        e.barBack.transform.localPosition = new Vector3(0f, barY, 0f);
-        e.barBack.transform.localScale = new Vector3(lib.iconSize, BarHeight, 1f);
+        e.barBack.transform.localPosition =
+            new Vector3(0f, barY, 0f);
+        e.barBack.transform.localScale =
+            new Vector3(lib.iconSize, BarHeight, 1f);
 
         e.barColor = tint;
         e.bar = MakeRenderer("Bar", e.root, White(), 1);
@@ -143,6 +205,8 @@ public class StatusEffectDisplay : MonoBehaviour
         e.barBack.enabled = false;
         e.bar.enabled = false;
 
+        SetLayerRecursively(rootGo, 6);
+
         return e;
     }
 
@@ -150,17 +214,18 @@ public class StatusEffectDisplay : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Hide the icons while the enemy itself is hidden (the knight's smoke bomb)
         bool visible = !enemySprite || enemySprite.enabled;
+
         if (visible != shown)
         {
             shown = visible;
             container.gameObject.SetActive(visible);
         }
+
         if (!shown) return;
 
-        // Follow the enemy, upright and at a constant size
         Vector3 scale = transform.lossyScale;
+
         container.position = transform.position + lib.offset;
         container.rotation = Quaternion.identity;
         container.localScale = new Vector3(
@@ -168,25 +233,38 @@ public class StatusEffectDisplay : MonoBehaviour
             Mathf.Abs(scale.y) > 0.0001f ? 1f / scale.y : 1f,
             1f);
 
-        if (layoutDirty) Layout();
+        if (layoutDirty)
+            Layout();
 
         float barY = -(lib.iconSize * 0.5f + BarHeight + 0.01f);
 
         foreach (var e in entries.Values)
         {
             e.age += Time.deltaTime;
-            e.pulse = Mathf.MoveTowards(e.pulse, 0f, Time.deltaTime * 5f);
+            e.pulse = Mathf.MoveTowards(
+                e.pulse, 0f, Time.deltaTime * 5f);
 
-            // Pop in, plus a small bump on each pulse
-            float pop = lib.popTime > 0f ? Mathf.Clamp01(e.age / lib.popTime) : 1f;
-            e.root.localScale = Vector3.one * (Mathf.Lerp(0.4f, 1f, pop) * (1f + 0.35f * e.pulse));
+            float pop = lib.popTime > 0f
+                ? Mathf.Clamp01(e.age / lib.popTime)
+                : 1f;
 
-            // Blink when a timed status is about to run out
+            e.root.localScale = Vector3.one *
+                (Mathf.Lerp(0.4f, 1f, pop) *
+                (1f + 0.35f * e.pulse));
+
             float alpha = 1f;
-            if (e.remaining >= 0f && e.remaining < lib.blinkBelow)
-                alpha = Mathf.Lerp(0.25f, 1f, Mathf.PingPong(Time.time * lib.blinkSpeed, 1f));
 
-            Color c = e.baseColor; c.a = alpha;
+            if (e.remaining >= 0f &&
+                e.remaining < lib.blinkBelow)
+            {
+                alpha = Mathf.Lerp(
+                    0.25f,
+                    1f,
+                    Mathf.PingPong(Time.time * lib.blinkSpeed, 1f));
+            }
+
+            Color c = e.baseColor;
+            c.a = alpha;
             e.icon.color = c;
 
             bool showBar = e.fill < 0.999f;
@@ -196,16 +274,48 @@ public class StatusEffectDisplay : MonoBehaviour
             if (showBar)
             {
                 float width = lib.iconSize * e.fill;
-                e.bar.transform.localScale = new Vector3(width, BarHeight, 1f);
-                e.bar.transform.localPosition = new Vector3(-lib.iconSize * 0.5f + width * 0.5f, barY, 0f);
 
-                Color bc = e.barColor; bc.a = alpha;
+                e.bar.transform.localScale =
+                    new Vector3(width, BarHeight, 1f);
+
+                e.bar.transform.localPosition =
+                    new Vector3(
+                        -lib.iconSize * 0.5f + width * 0.5f,
+                        barY,
+                        0f);
+
+                Color bc = e.barColor;
+                bc.a = alpha;
                 e.bar.color = bc;
             }
         }
     }
 
-    // Centres the icons in a row, in the order of the StatusIconType enum
+    private void SetLayerRecursively(GameObject obj, int layer)
+    {
+        obj.layer = layer;
+
+        foreach (Transform child in obj.transform)
+            SetLayerRecursively(child.gameObject, layer);
+    }
+
+    private static Material GetUnlitMaterial()
+    {
+        if (unlitMaterial) return unlitMaterial;
+
+        Shader shader = Shader.Find("Sprites/Default");
+        if (!shader)
+            shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+
+        unlitMaterial = new Material(shader);
+        unlitMaterial.hideFlags = HideFlags.HideAndDontSave;
+        return unlitMaterial;
+    }
+
+
+
+
+
     private void Layout()
     {
         layoutDirty = false;
@@ -214,11 +324,17 @@ public class StatusEffectDisplay : MonoBehaviour
         int count = entries.Count;
         int i = 0;
 
-        foreach (StatusIconType t in System.Enum.GetValues(typeof(StatusIconType)))
+        foreach (StatusIconType t in
+                 System.Enum.GetValues(typeof(StatusIconType)))
         {
-            if (!entries.TryGetValue(t, out var e)) continue;
+            if (!entries.TryGetValue(t, out var e))
+                continue;
 
-            e.root.localPosition = new Vector3((i - (count - 1) * 0.5f) * step, 0f, 0f);
+            e.root.localPosition = new Vector3(
+                (i - (count - 1) * 0.5f) * step,
+                0f,
+                0f);
+
             i++;
         }
     }

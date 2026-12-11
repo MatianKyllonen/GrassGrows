@@ -1015,6 +1015,9 @@ public class PlayerController : MonoBehaviour
         Vector2Int from = Cell;
         Cell = target;
 
+        // Check whether an enemy arrow is travelling into this cell.
+        EnemyArrow.CheckPlayerCell(Cell);
+
         if (!dash)
         {
             root.ResetTrigger("HopEnd");

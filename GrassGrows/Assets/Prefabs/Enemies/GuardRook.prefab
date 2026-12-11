@@ -195,7 +195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc61def22b4d8e848aaf799ed1ed0e38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  maxHealth: 150
+  maxHealth: 500
   xpValue: 100
   onHit:
     m_PersistentCalls:

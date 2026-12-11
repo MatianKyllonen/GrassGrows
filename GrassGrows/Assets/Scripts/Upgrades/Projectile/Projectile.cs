@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,7 +17,9 @@ public class Projectile : MonoBehaviour
     private Vector3 targetPos;
     private Vector3 visualOffset;
     private int stepsLeft, arrivals, damage, pierceLeft;
-    private readonly HashSet<Collider2D> hit = new HashSet<Collider2D>();
+
+    private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+
     private bool ready;
     private SpriteRenderer spriteRenderer;
 
@@ -34,9 +37,11 @@ public class Projectile : MonoBehaviour
         this.damage = damage;
         pierceLeft = pierce;
         cell = startCell;
-        stepsLeft = range + 1;   // +1 because the first square is the melee square, which is skipped
+
+        stepsLeft = range + 1;
 
         visualOffset = (Vector3)((Vector2)dir).normalized * (tileOffset * board.cellSize);
+
         transform.position = board.CellToWorld(startCell, transform.position.z) + visualOffset;
 
         // Sprite is drawn facing right
@@ -51,7 +56,8 @@ public class Projectile : MonoBehaviour
     private void Advance()
     {
         Vector2Int next = cell + dir;
-        if (stepsLeft <= 0 || board.IsBlocked(next))   // out of range, wall or board edge
+
+        if (stepsLeft <= 0 || board.IsBlocked(next))
         {
             StartFadeOut();
             return;
@@ -59,6 +65,7 @@ public class Projectile : MonoBehaviour
 
         cell = next;
         stepsLeft--;
+
         targetPos = board.CellToWorld(cell, transform.position.z) + visualOffset;
     }
 
@@ -67,24 +74,31 @@ public class Projectile : MonoBehaviour
         if (!ready) return;
 
         transform.position = Vector3.MoveTowards(
-            transform.position, targetPos, speed * board.cellSize * Time.deltaTime);
+            transform.position,
+            targetPos,
+            speed * board.cellSize * Time.deltaTime
+        );
 
-        if ((transform.position - targetPos).sqrMagnitude > 0.0001f) return;
+        if ((transform.position - targetPos).sqrMagnitude > 0.0001f)
+            return;
 
         // Arrived on a square
         arrivals++;
-        if (arrivals > 1 && HitCell())   // arrival 1 is the melee square
+
+        if (arrivals > 1 && HitCell())
         {
             StartFadeOut();
             return;
         }
+
         Advance();
     }
 
     private void StartFadeOut()
     {
         if (!ready) return;
-        ready = false; // Stops Update() movement and prevents duplicate calls
+
+        ready = false;
         StartCoroutine(FadeOutRoutine());
     }
 
@@ -98,8 +112,20 @@ public class Projectile : MonoBehaviour
             while (elapsed < fadeDuration)
             {
                 elapsed += Time.deltaTime;
-                float alpha = Mathf.Lerp(startColor.a, 0f, elapsed / fadeDuration);
-                spriteRenderer.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+
+                float alpha = Mathf.Lerp(
+                    startColor.a,
+                    0f,
+                    elapsed / fadeDuration
+                );
+
+                spriteRenderer.color = new Color(
+                    startColor.r,
+                    startColor.g,
+                    startColor.b,
+                    alpha
+                );
+
                 yield return null;
             }
         }
@@ -107,19 +133,63 @@ public class Projectile : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Returns true when the projectile has used up its pierce
+    // Returns true when the projectile has used up its pierce.
     private bool HitCell()
     {
+        // First check enemies using their logical grid positions.
+        // This works even when their hop animation moves their colliders.
+        EnemyMovement[] enemies = FindObjectsByType<EnemyMovement>();
+
+        foreach (EnemyMovement enemy in enemies)
+        {
+            if (!enemy || enemy.Cell != cell)
+                continue;
+
+            // Respect the projectile's enemy layer mask.
+            if ((mask.value & (1 << enemy.gameObject.layer)) == 0)
+                continue;
+
+            IDamageable target = enemy.GetComponent<IDamageable>();
+
+            if (target == null || !hitTargets.Add(target))
+                continue;
+
+            target.Hit(transform.position, damage);
+
+            if (pierceLeft-- <= 0)
+                return true;
+        }
+
+        // Keep the original physics detection for damageable objects
+        // that don't use EnemyMovement.
         var cols = Physics2D.OverlapBoxAll(
-            board.CellToWorld(cell), Vector2.one * board.cellSize * 0.8f, 0f, mask);
+            board.CellToWorld(cell),
+            Vector2.one * board.cellSize * 0.8f,
+            0f,
+            mask
+        );
 
         foreach (var c in cols)
         {
-            if (!hit.Add(c) || !c.TryGetComponent<IDamageable>(out var d)) continue;
+            if (!c)
+                continue;
 
-            d.Hit(transform.position, damage);
-            if (pierceLeft-- <= 0) return true;
+            // Enemies are already checked by their logical grid cell.
+            if (c.GetComponentInParent<EnemyMovement>() != null)
+                continue;
+
+            if (!c.TryGetComponent<IDamageable>(out var target))
+                continue;
+
+            if (!hitTargets.Add(target))
+                continue;
+
+            target.Hit(transform.position, damage);
+
+            if (pierceLeft-- <= 0)
+                return true;
         }
+
         return false;
     }
 }
