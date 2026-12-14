@@ -20963,6 +20963,63 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1001 &1143102200
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.4331367
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.4456722
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3169208697917589025, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5471314403311646601, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
+      propertyPath: m_Name
+      value: GuardRook
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b41ef38dd19e2964abfa4bce9e483f09, type: 3}
 --- !u!1 &1150566363
 GameObject:
   m_ObjectHideFlags: 0
@@ -24485,6 +24542,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4cf4da8acdbae454aa93a2114d29b4cf, type: 2}
   - {fileID: 11400000, guid: 5161bf6eeb573ff48a40a5a2b0ce3a79, type: 2}
   - {fileID: 11400000, guid: 2ff1fc611e6128947a677346f5e3d1a1, type: 2}
+  - {fileID: 11400000, guid: 00afaff3f352e844d905b947249a9ef0, type: 2}
+  - {fileID: 11400000, guid: 2f316ecc157343c44bcaf13b210bdfd3, type: 2}
+  - {fileID: 11400000, guid: 55dcba5492b305740ab45f09e6b37707, type: 2}
+  - {fileID: 11400000, guid: a4864e862664ec647b03a913be708588, type: 2}
+  - {fileID: 11400000, guid: ed048efa55ab74a468579f977b5ffe17, type: 2}
+  - {fileID: 11400000, guid: a2253bd6bf32c954ebef4cc37dbf53d5, type: 2}
   selectionUI: {fileID: 2099007316}
   cardUIAnimator: {fileID: 1351643157}
   commonWeight: 55
@@ -24493,8 +24556,9 @@ MonoBehaviour:
   legendaryWeight: 2
   repeatChance: 0.25
   testingUpgrades:
-  - {fileID: 11400000, guid: 88db9d4575e2cc24898fe6e6bde2c64e, type: 2}
-  - {fileID: 11400000, guid: 5cc2ed3443b31a8479359d492fe08889, type: 2}
+  - {fileID: 11400000, guid: a2253bd6bf32c954ebef4cc37dbf53d5, type: 2}
+  - {fileID: 11400000, guid: ed048efa55ab74a468579f977b5ffe17, type: 2}
+  - {fileID: 11400000, guid: a4864e862664ec647b03a913be708588, type: 2}
   levelUpSFX: {fileID: 8300000, guid: 9d63e294b5a23c7449fd652f51658535, type: 3}
 --- !u!4 &1306912078
 Transform:
@@ -41405,3 +41469,4 @@ SceneRoots:
   - {fileID: 993893160}
   - {fileID: 1779645751}
   - {fileID: 262712510}
+  - {fileID: 1143102200}

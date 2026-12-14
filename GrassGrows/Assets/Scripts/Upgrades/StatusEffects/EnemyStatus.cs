@@ -110,7 +110,7 @@ public class EnemyStatus : MonoBehaviour
 
     // ---------- Applying ----------
 
-    public void ApplyBleed(AudioClip tickSFX = null)
+    public void ApplyBleed(AudioClip tickSFX = null, int stacksToApply = 1)
     {
         var s = StatusStats.Instance;
 
@@ -120,9 +120,9 @@ public class EnemyStatus : MonoBehaviour
         if (tickSFX)
             bleedTickSFX = tickSFX;
 
-        // Each successful proc adds exactly one stack, up to the cap.
+        // Add the requested number of stacks without exceeding the cap.
         bleedStacks = Mathf.Min(
-            bleedStacks + 1,
+            bleedStacks + Mathf.Max(1, stacksToApply),
             s.BleedMaxStacks);
 
         Show(StatusIconType.Bleed, 1f, -1f, bleedStacks);

@@ -20,6 +20,6 @@ MonoBehaviour:
   maxStacks: 3
   rarity: 0
   stat: 3
-  amount: 0.33
+  amount: 1
   autoDescription: 1
   onlyWithSource: 1

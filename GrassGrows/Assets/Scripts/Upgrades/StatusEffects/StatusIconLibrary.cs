@@ -1,10 +1,19 @@
+
 using UnityEngine;
+using TMPro;
 
 // Left-to-right order of the icons above an enemy
-public enum StatusIconType { Checkmate, Bleed, Poison, Frost, Frozen }
+public enum StatusIconType
+{
+    Checkmate,
+    Bleed,
+    Poison,
+    Frost,
+    Frozen
+}
 
 // Put ONE of these in a Resources folder, named exactly "StatusIconLibrary":
-//   Assets/Resources/StatusIconLibrary.asset
+// Assets/Resources/StatusIconLibrary.asset
 // Without it, icons still work and show as coloured squares.
 [CreateAssetMenu(menuName = "Status/Status Icon Library")]
 public class StatusIconLibrary : ScriptableObject
@@ -15,6 +24,11 @@ public class StatusIconLibrary : ScriptableObject
     public Sprite poison;
     public Sprite frost;
     public Sprite frozen;
+
+    [Header("Text")]
+    public TMP_FontAsset countFont;
+    public Color countColor = Color.white;
+    public float countFontSize = 3.2f;
 
     [Header("Fallback square and frost bar colours")]
     public Color checkmateColor = new Color(1f, 0.85f, 0.2f);
@@ -31,6 +45,7 @@ public class StatusIconLibrary : ScriptableObject
     [Header("Rendering")]
     public string sortingLayerName = "Default";
     public int sortingOrder = 100;
+
     [Tooltip("Use an UNLIT sprite material so the night lighting doesn't darken the icons. Empty = default.")]
     public Material material;
 
@@ -70,19 +85,24 @@ public class StatusIconLibrary : ScriptableObject
 
     public static StatusIconLibrary Instance
     {
-
         get
         {
-            if (cached) return cached;
+            if (cached)
+                return cached;
 
-            cached = Resources.Load<StatusIconLibrary>("StatusIconLibrary");
+            cached = Resources.Load<StatusIconLibrary>(
+                "StatusIconLibrary"
+            );
 
             if (!cached)
             {
-                // No asset yet: use defaults (coloured squares) so everything still works
+                // No asset yet: use defaults (coloured squares).
                 cached = CreateInstance<StatusIconLibrary>();
                 cached.hideFlags = HideFlags.HideAndDontSave;
-                Debug.Log("StatusIconLibrary: no asset found at Resources/StatusIconLibrary, using coloured squares.");
+
+                Debug.Log(
+                    "StatusIconLibrary: no asset found at Resources/StatusIconLibrary, using coloured squares."
+                );
             }
 
             return cached;

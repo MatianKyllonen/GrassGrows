@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class StatusEffectDisplay : MonoBehaviour
 {
@@ -8,7 +9,7 @@ public class StatusEffectDisplay : MonoBehaviour
     {
         public Transform root;
         public SpriteRenderer icon, barBack, bar;
-        public TextMesh countText;
+        public TextMeshPro countText;
         public Color baseColor;
         public Color barColor;
         public float fill = 1f;
@@ -18,13 +19,11 @@ public class StatusEffectDisplay : MonoBehaviour
         public float pulse;
     }
 
-
-
     private const float BarHeight = 0.05f;
     private const int WorldUILayer = 6;
+
     private static Sprite whiteSprite;
     private static Material unlitMaterial;
-
 
     private readonly Dictionary<StatusIconType, Entry> entries =
         new Dictionary<StatusIconType, Entry>();
@@ -51,7 +50,7 @@ public class StatusEffectDisplay : MonoBehaviour
         container = new GameObject("StatusIcons").transform;
         container.SetParent(transform, false);
 
-        SetLayerRecursively(container.gameObject, 6);
+        SetLayerRecursively(container.gameObject, WorldUILayer);
     }
 
     // ---------- API ----------
@@ -83,7 +82,8 @@ public class StatusEffectDisplay : MonoBehaviour
 
     public void RemoveIcon(StatusIconType type)
     {
-        if (!entries.TryGetValue(type, out var e)) return;
+        if (!entries.TryGetValue(type, out var e))
+            return;
 
         Destroy(e.root.gameObject);
         entries.Remove(type);
@@ -103,7 +103,8 @@ public class StatusEffectDisplay : MonoBehaviour
 
     private static Sprite White()
     {
-        if (whiteSprite) return whiteSprite;
+        if (whiteSprite)
+            return whiteSprite;
 
         var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
         tex.SetPixel(0, 0, Color.white);
@@ -115,17 +116,19 @@ public class StatusEffectDisplay : MonoBehaviour
             tex,
             new Rect(0, 0, 1, 1),
             new Vector2(0.5f, 0.5f),
-            1f);
+            1f
+        );
 
         whiteSprite.hideFlags = HideFlags.HideAndDontSave;
+
         return whiteSprite;
     }
 
     private SpriteRenderer MakeRenderer(
-        string name,
-        Transform parent,
-        Sprite sprite,
-        int orderOffset)
+    string name,
+    Transform parent,
+    Sprite sprite,
+    int orderOffset)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -135,8 +138,10 @@ public class StatusEffectDisplay : MonoBehaviour
         sr.sortingLayerID = SortingLayer.NameToID(lib.sortingLayerName);
         sr.sortingOrder = lib.sortingOrder + orderOffset;
 
-        if (lib.material)
-            sr.sharedMaterial = lib.material;
+        // Use the assigned material, or automatically create Sprite Unlit Default.
+        sr.sharedMaterial = lib.material
+            ? lib.material
+            : GetUnlitMaterial();
 
         return sr;
     }
@@ -153,59 +158,80 @@ public class StatusEffectDisplay : MonoBehaviour
         Color tint = lib.GetColor(type);
 
         e.icon = MakeRenderer(
-            "Icon", e.root, art ? art : White(), 0);
+            "Icon", e.root, art ? art : White(), 0
+        );
 
         Vector2 size = e.icon.sprite.bounds.size;
         float largest = Mathf.Max(size.x, size.y, 0.0001f);
+
         e.icon.transform.localScale =
             Vector3.one * (lib.iconSize / largest);
 
         e.baseColor = art ? Color.white : tint;
         e.icon.color = e.baseColor;
 
-        // Stack counter, positioned in the centre of the icon.
+        // ---------- TMP Stack Counter ----------
+
         var textObject = new GameObject("StackCount");
         textObject.transform.SetParent(e.root, false);
-        textObject.transform.localPosition = new Vector3(0f, 0f, -0.05f);
+        textObject.transform.localPosition =
+            new Vector3(0f, 0f, -0.05f);
 
-        e.countText = textObject.AddComponent<TextMesh>();
+        e.countText = textObject.AddComponent<TextMeshPro>();
+
         e.countText.text = "";
-        e.countText.anchor = TextAnchor.MiddleCenter;
-        e.countText.alignment = TextAlignment.Center;
-        e.countText.fontSize = 64;
-        e.countText.characterSize = lib.iconSize * 0.45f;
-        e.countText.fontStyle = FontStyle.Bold;
-        e.countText.color = Color.white;
+        e.countText.alignment = TextAlignmentOptions.Center;
+        e.countText.fontStyle = FontStyles.Bold;
+        e.countText.fontSize = lib.countFontSize;
+        e.countText.color = lib.countColor;
+        e.countText.font = lib.countFont
+            ? lib.countFont
+            : TMP_Settings.defaultFontAsset;
 
-        if (e.countText.GetComponent<MeshRenderer>())
+        e.countText.textWrappingMode = TextWrappingModes.NoWrap;
+        e.countText.overflowMode = TextOverflowModes.Overflow;
+
+        var textRenderer =
+            e.countText.GetComponent<MeshRenderer>();
+
+        if (textRenderer)
         {
-            var textRenderer = e.countText.GetComponent<MeshRenderer>();
             textRenderer.sortingLayerID =
                 SortingLayer.NameToID(lib.sortingLayerName);
+
             textRenderer.sortingOrder = lib.sortingOrder + 2;
         }
 
         textObject.SetActive(false);
 
+        // ---------- Duration Bar ----------
+
         float barY = -(lib.iconSize * 0.5f + BarHeight + 0.01f);
 
         e.barBack = MakeRenderer(
-            "BarBack", e.root, White(), 0);
+            "BarBack", e.root, White(), 0
+        );
 
         e.barBack.color = new Color(0f, 0f, 0f, 0.6f);
+
         e.barBack.transform.localPosition =
             new Vector3(0f, barY, 0f);
+
         e.barBack.transform.localScale =
             new Vector3(lib.iconSize, BarHeight, 1f);
 
         e.barColor = tint;
-        e.bar = MakeRenderer("Bar", e.root, White(), 1);
+
+        e.bar = MakeRenderer(
+            "Bar", e.root, White(), 1
+        );
+
         e.bar.color = e.barColor;
 
         e.barBack.enabled = false;
         e.bar.enabled = false;
 
-        SetLayerRecursively(rootGo, 6);
+        SetLayerRecursively(rootGo, WorldUILayer);
 
         return e;
     }
@@ -222,16 +248,19 @@ public class StatusEffectDisplay : MonoBehaviour
             container.gameObject.SetActive(visible);
         }
 
-        if (!shown) return;
+        if (!shown)
+            return;
 
         Vector3 scale = transform.lossyScale;
 
         container.position = transform.position + lib.offset;
         container.rotation = Quaternion.identity;
+
         container.localScale = new Vector3(
             Mathf.Abs(scale.x) > 0.0001f ? 1f / scale.x : 1f,
             Mathf.Abs(scale.y) > 0.0001f ? 1f / scale.y : 1f,
-            1f);
+            1f
+        );
 
         if (layoutDirty)
             Layout();
@@ -241,8 +270,10 @@ public class StatusEffectDisplay : MonoBehaviour
         foreach (var e in entries.Values)
         {
             e.age += Time.deltaTime;
+
             e.pulse = Mathf.MoveTowards(
-                e.pulse, 0f, Time.deltaTime * 5f);
+                e.pulse, 0f, Time.deltaTime * 5f
+            );
 
             float pop = lib.popTime > 0f
                 ? Mathf.Clamp01(e.age / lib.popTime)
@@ -260,7 +291,8 @@ public class StatusEffectDisplay : MonoBehaviour
                 alpha = Mathf.Lerp(
                     0.25f,
                     1f,
-                    Mathf.PingPong(Time.time * lib.blinkSpeed, 1f));
+                    Mathf.PingPong(Time.time * lib.blinkSpeed, 1f)
+                );
             }
 
             Color c = e.baseColor;
@@ -268,6 +300,7 @@ public class StatusEffectDisplay : MonoBehaviour
             e.icon.color = c;
 
             bool showBar = e.fill < 0.999f;
+
             e.barBack.enabled = showBar;
             e.bar.enabled = showBar;
 
@@ -282,7 +315,8 @@ public class StatusEffectDisplay : MonoBehaviour
                     new Vector3(
                         -lib.iconSize * 0.5f + width * 0.5f,
                         barY,
-                        0f);
+                        0f
+                    );
 
                 Color bc = e.barColor;
                 bc.a = alpha;
@@ -301,20 +335,28 @@ public class StatusEffectDisplay : MonoBehaviour
 
     private static Material GetUnlitMaterial()
     {
-        if (unlitMaterial) return unlitMaterial;
+        if (unlitMaterial)
+            return unlitMaterial;
 
         Shader shader = Shader.Find("Sprites/Default");
+
         if (!shader)
-            shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        {
+            shader = Shader.Find(
+                "Universal Render Pipeline/2D/Sprite-Unlit-Default"
+            );
+        }
+
+        if (!shader)
+            return null;
 
         unlitMaterial = new Material(shader);
         unlitMaterial.hideFlags = HideFlags.HideAndDontSave;
+
         return unlitMaterial;
     }
 
-
-
-
+    // ---------- Layout ----------
 
     private void Layout()
     {
@@ -333,7 +375,8 @@ public class StatusEffectDisplay : MonoBehaviour
             e.root.localPosition = new Vector3(
                 (i - (count - 1) * 0.5f) * step,
                 0f,
-                0f);
+                0f
+            );
 
             i++;
         }

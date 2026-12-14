@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e75368fe5a988c4fbdf05ff440a88a7, type: 3}
+  m_Name: BleedingDash
+  m_EditorClassIdentifier: Assembly-CSharp::BleedingDashUpgrade
+  requiredUpgrades: []
+  RequireAny: 0
+  title: Bleeding Dash
+  description: 'Dashing through enemies applies bleed
+
+
+    <i>Stacks increase bleed stacks applied'
+  icon: {fileID: 0}
+  maxStacks: 3
+  rarity: 1
+  baseStacks: 1
+  stacksPerUpgrade: 1
+  bleedTickSFX: {fileID: 8300000, guid: 3b617ca33b7edd3468048d10b89e6962, type: 3}
