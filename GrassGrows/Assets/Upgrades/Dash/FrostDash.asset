@@ -21,5 +21,8 @@ MonoBehaviour:
   rarity: 1
   baseBuildup: 35
   buildupPerStack: 15
+  frozenEffect: {fileID: 7734380703364601479, guid: 96001a5388d861044adc31780fc147ce, type: 3}
+  shatterEffect: {fileID: 6308141023330868754, guid: 397d5a9854b5b3547992f740cf418211, type: 3}
   frostBuildSFX: {fileID: 0}
   freezeSFX: {fileID: 0}
+  shatterSFX: {fileID: 0}

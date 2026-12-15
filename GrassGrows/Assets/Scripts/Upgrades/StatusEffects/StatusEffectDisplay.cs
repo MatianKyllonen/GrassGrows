@@ -1,12 +1,14 @@
-
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using TMPro;
 
+[DisallowMultipleComponent]
 public class StatusEffectDisplay : MonoBehaviour
 {
     private class Entry
     {
+        public StatusIconType type;
         public Transform root;
         public SpriteRenderer icon, barBack, bar;
         public TextMeshPro countText;
@@ -19,14 +21,24 @@ public class StatusEffectDisplay : MonoBehaviour
         public float pulse;
     }
 
+
+
     private const float BarHeight = 0.05f;
     private const int WorldUILayer = 6;
+
+    // Every icon type gets its own block of sorting orders (icon, bar back, bar, count text),
+    // so two icons can never share a draw order.
+    private const int OrdersPerIcon = 4;
 
     private static Sprite whiteSprite;
     private static Material unlitMaterial;
 
     private readonly Dictionary<StatusIconType, Entry> entries =
         new Dictionary<StatusIconType, Entry>();
+
+    [Header("Debug (read only, updates live)")]
+    [TextArea(2, 6)]
+    [SerializeField] private string iconsDebug;
 
     private StatusIconLibrary lib;
     private SpriteRenderer enemySprite;
@@ -36,14 +48,31 @@ public class StatusEffectDisplay : MonoBehaviour
 
     public static StatusEffectDisplay Of(Enemy e)
     {
-        if (!e.TryGetComponent(out StatusEffectDisplay d))
-            d = e.gameObject.AddComponent<StatusEffectDisplay>();
+        var displays = e.GetComponents<StatusEffectDisplay>();
 
-        return d;
+        if (displays.Length == 0)
+            return e.gameObject.AddComponent<StatusEffectDisplay>();
+
+        // Keep one display and remove any accidental duplicates.
+        for (int i = 1; i < displays.Length; i++)
+        {
+            if (displays[i])
+                Destroy(displays[i]);
+        }
+
+        return displays[0];
     }
-
     private void Awake()
     {
+        var displays = GetComponents<StatusEffectDisplay>();
+
+        // Only the first display component on this enemy may initialize.
+        if (displays.Length > 1 && displays[0] != this)
+        {
+            Destroy(this);
+            return;
+        }
+
         lib = StatusIconLibrary.Instance;
         enemySprite = GetComponentInChildren<SpriteRenderer>();
 
@@ -66,7 +95,9 @@ public class StatusEffectDisplay : MonoBehaviour
             e = CreateEntry(type);
             SetLayerRecursively(e.root.gameObject, WorldUILayer);
             entries[type] = e;
-            layoutDirty = true;
+
+            // Position every icon straight away, not on the next LateUpdate
+            Layout();
         }
 
         e.fill = Mathf.Clamp01(fill);
@@ -87,7 +118,8 @@ public class StatusEffectDisplay : MonoBehaviour
 
         Destroy(e.root.gameObject);
         entries.Remove(type);
-        layoutDirty = true;
+
+        Layout();
     }
 
     public bool HasIcon(StatusIconType type) =>
@@ -125,10 +157,10 @@ public class StatusEffectDisplay : MonoBehaviour
     }
 
     private SpriteRenderer MakeRenderer(
-    string name,
-    Transform parent,
-    Sprite sprite,
-    int orderOffset)
+        string name,
+        Transform parent,
+        Sprite sprite,
+        int sortingOrder)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -136,7 +168,7 @@ public class StatusEffectDisplay : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingLayerID = SortingLayer.NameToID(lib.sortingLayerName);
-        sr.sortingOrder = lib.sortingOrder + orderOffset;
+        sr.sortingOrder = sortingOrder;
 
         // Use the assigned material, or automatically create Sprite Unlit Default.
         sr.sharedMaterial = lib.material
@@ -149,6 +181,9 @@ public class StatusEffectDisplay : MonoBehaviour
     private Entry CreateEntry(StatusIconType type)
     {
         var e = new Entry();
+        e.type = type;
+
+        int baseOrder = lib.sortingOrder + (int)type * OrdersPerIcon;
 
         var rootGo = new GameObject("Status_" + type);
         e.root = rootGo.transform;
@@ -157,8 +192,10 @@ public class StatusEffectDisplay : MonoBehaviour
         Sprite art = lib.GetSprite(type);
         Color tint = lib.GetColor(type);
 
+        WarnIfSpriteIsShared(type, art);
+
         e.icon = MakeRenderer(
-            "Icon", e.root, art ? art : White(), 0
+            "Icon", e.root, art ? art : White(), baseOrder
         );
 
         Vector2 size = e.icon.sprite.bounds.size;
@@ -199,7 +236,7 @@ public class StatusEffectDisplay : MonoBehaviour
             textRenderer.sortingLayerID =
                 SortingLayer.NameToID(lib.sortingLayerName);
 
-            textRenderer.sortingOrder = lib.sortingOrder + 2;
+            textRenderer.sortingOrder = baseOrder + 3;
         }
 
         textObject.SetActive(false);
@@ -209,7 +246,7 @@ public class StatusEffectDisplay : MonoBehaviour
         float barY = -(lib.iconSize * 0.5f + BarHeight + 0.01f);
 
         e.barBack = MakeRenderer(
-            "BarBack", e.root, White(), 0
+            "BarBack", e.root, White(), baseOrder + 1
         );
 
         e.barBack.color = new Color(0f, 0f, 0f, 0.6f);
@@ -223,7 +260,7 @@ public class StatusEffectDisplay : MonoBehaviour
         e.barColor = tint;
 
         e.bar = MakeRenderer(
-            "Bar", e.root, White(), 1
+            "Bar", e.root, White(), baseOrder + 2
         );
 
         e.bar.color = e.barColor;
@@ -234,6 +271,28 @@ public class StatusEffectDisplay : MonoBehaviour
         SetLayerRecursively(rootGo, WorldUILayer);
 
         return e;
+    }
+
+    // If two icon types are given the same sprite in the library, they will look identical.
+    private void WarnIfSpriteIsShared(StatusIconType type, Sprite art)
+    {
+        if (!art)
+            return;
+
+        foreach (StatusIconType other in
+                 System.Enum.GetValues(typeof(StatusIconType)))
+        {
+            if (other == type)
+                continue;
+
+            if (lib.GetSprite(other) == art)
+            {
+                Debug.LogWarning(
+                    "StatusIconLibrary: " + type + " and " + other +
+                    " use the same sprite (" + art.name + "). " +
+                    "They will look identical. Check the library asset.");
+            }
+        }
     }
 
     // ---------- Per-frame ----------
@@ -366,19 +425,29 @@ public class StatusEffectDisplay : MonoBehaviour
         int count = entries.Count;
         int i = 0;
 
+        var sb = new StringBuilder();
+
         foreach (StatusIconType t in
                  System.Enum.GetValues(typeof(StatusIconType)))
         {
             if (!entries.TryGetValue(t, out var e))
                 continue;
 
-            e.root.localPosition = new Vector3(
-                (i - (count - 1) * 0.5f) * step,
-                0f,
-                0f
-            );
+            float x = (i - (count - 1) * 0.5f) * step;
+
+            e.root.localPosition = new Vector3(x, 0f, 0f);
+
+            // Readout for the Inspector: which icon, which sprite, where
+            sb.Append(t)
+              .Append("  sprite=")
+              .Append(e.icon.sprite ? e.icon.sprite.name : "none")
+              .Append("  x=")
+              .Append(x.ToString("0.00"))
+              .Append('\n');
 
             i++;
         }
+
+        iconsDebug = sb.ToString();
     }
 }

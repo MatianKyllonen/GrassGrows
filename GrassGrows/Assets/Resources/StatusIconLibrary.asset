@@ -29,7 +29,7 @@ MonoBehaviour:
   iconSize: 0.3
   spacing: 0.05
   sortingLayerName: Default
-  sortingOrder: 100
+  sortingOrder: -1
   material: {fileID: 0}
   blinkBelow: 1
   blinkSpeed: 14
