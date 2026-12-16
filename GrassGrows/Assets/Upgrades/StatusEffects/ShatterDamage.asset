@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusStatUpgrade
   requiredUpgrades: []
   RequireAny: 0
-  title: Shatter damage
+  title: Ice Shard
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 628d3014fe17f3742ac0f2be3c82f03f, type: 3}
   maxStacks: 3
   rarity: 0
   stat: 6

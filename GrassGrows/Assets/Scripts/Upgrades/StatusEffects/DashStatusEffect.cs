@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,6 +17,8 @@ public class DashStatusEffect : MonoBehaviour
     private AudioClip frostBuildSFX;
     private AudioClip freezeSFX;
 
+    // Enemies already given statuses during the CURRENT dash.
+    // Cleared once per dash (not per square), so an enemy can never be hit twice by one dash.
     private readonly HashSet<Enemy> hitEnemies = new HashSet<Enemy>();
 
     private void Awake()
@@ -27,14 +28,20 @@ public class DashStatusEffect : MonoBehaviour
 
     private void OnEnable()
     {
-        if (player)
-            player.onDashCellPassed += OnCellPassed;
+        if (!player)
+            return;
+
+        player.onDashed += OnDashStarted;
+        player.onDashCellPassed += OnCellPassed;
     }
 
     private void OnDisable()
     {
-        if (player)
-            player.onDashCellPassed -= OnCellPassed;
+        if (!player)
+            return;
+
+        player.onDashed -= OnDashStarted;
+        player.onDashCellPassed -= OnCellPassed;
     }
 
     public static DashStatusEffect GetOrAdd(PlayerController p)
@@ -69,6 +76,11 @@ public class DashStatusEffect : MonoBehaviour
         freezeSFX = onFreezeSFX;
     }
 
+    private void OnDashStarted(Vector2Int from, Vector2Int to)
+    {
+        hitEnemies.Clear();
+    }
+
     private void OnCellPassed(Vector2Int cell)
     {
         if (!player)
@@ -86,13 +98,12 @@ public class DashStatusEffect : MonoBehaviour
             player.enemyMask
         );
 
-        hitEnemies.Clear();
-
         foreach (Collider2D hit in hits)
         {
             if (!hit.TryGetComponent<Enemy>(out Enemy enemy))
                 continue;
 
+            // Dead enemies (killed by this dash) get nothing; each enemy only once per dash
             if (!enemy || enemy.IsDead || !hitEnemies.Add(enemy))
                 continue;
 

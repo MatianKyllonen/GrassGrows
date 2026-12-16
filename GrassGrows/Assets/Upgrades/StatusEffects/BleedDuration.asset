@@ -16,7 +16,7 @@ MonoBehaviour:
   RequireAny: 0
   title: Festering Cuts
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d1b6805ae6fc9e8499b988fd399cc9d5, type: 3}
   maxStacks: 3
   rarity: 0
   stat: 1

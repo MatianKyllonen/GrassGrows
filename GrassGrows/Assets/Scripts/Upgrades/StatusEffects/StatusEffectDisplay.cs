@@ -3,7 +3,6 @@ using System.Text;
 using UnityEngine;
 using TMPro;
 
-[DisallowMultipleComponent]
 public class StatusEffectDisplay : MonoBehaviour
 {
     private class Entry
@@ -21,8 +20,6 @@ public class StatusEffectDisplay : MonoBehaviour
         public float pulse;
     }
 
-
-
     private const float BarHeight = 0.05f;
     private const int WorldUILayer = 6;
 
@@ -32,6 +29,10 @@ public class StatusEffectDisplay : MonoBehaviour
 
     private static Sprite whiteSprite;
     private static Material unlitMaterial;
+
+    private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+    private static readonly HashSet<StatusIconType> warnedMissing =
+        new HashSet<StatusIconType>();
 
     private readonly Dictionary<StatusIconType, Entry> entries =
         new Dictionary<StatusIconType, Entry>();
@@ -48,31 +49,14 @@ public class StatusEffectDisplay : MonoBehaviour
 
     public static StatusEffectDisplay Of(Enemy e)
     {
-        var displays = e.GetComponents<StatusEffectDisplay>();
+        if (!e.TryGetComponent(out StatusEffectDisplay d))
+            d = e.gameObject.AddComponent<StatusEffectDisplay>();
 
-        if (displays.Length == 0)
-            return e.gameObject.AddComponent<StatusEffectDisplay>();
-
-        // Keep one display and remove any accidental duplicates.
-        for (int i = 1; i < displays.Length; i++)
-        {
-            if (displays[i])
-                Destroy(displays[i]);
-        }
-
-        return displays[0];
+        return d;
     }
+
     private void Awake()
     {
-        var displays = GetComponents<StatusEffectDisplay>();
-
-        // Only the first display component on this enemy may initialize.
-        if (displays.Length > 1 && displays[0] != this)
-        {
-            Destroy(this);
-            return;
-        }
-
         lib = StatusIconLibrary.Instance;
         enemySprite = GetComponentInChildren<SpriteRenderer>();
 
@@ -175,6 +159,16 @@ public class StatusEffectDisplay : MonoBehaviour
             ? lib.material
             : GetUnlitMaterial();
 
+        // Bind this renderer's OWN texture explicitly. Icons share one runtime material,
+        // so this guarantees each icon draws its own sprite and never another icon's art.
+        if (sprite && sprite.texture)
+        {
+            var block = new MaterialPropertyBlock();
+            sr.GetPropertyBlock(block);
+            block.SetTexture(MainTexId, sprite.texture);
+            sr.SetPropertyBlock(block);
+        }
+
         return sr;
     }
 
@@ -194,6 +188,20 @@ public class StatusEffectDisplay : MonoBehaviour
 
         WarnIfSpriteIsShared(type, art);
 
+        // Frozen has its own library slot. If only 'frost' is filled in, reuse it
+        // instead of showing a pale square that looks blank.
+        if (!art && type == StatusIconType.Frozen)
+            art = lib.GetSprite(StatusIconType.Frost);
+
+        if (!art && warnedMissing.Add(type))
+        {
+            Debug.LogWarning(
+                "StatusIconLibrary: no sprite assigned for '" + type +
+                "', showing a coloured square instead. " +
+                "Check the '" + type.ToString().ToLower() +
+                "' slot on the library asset in your Resources folder.");
+        }
+
         e.icon = MakeRenderer(
             "Icon", e.root, art ? art : White(), baseOrder
         );
@@ -204,7 +212,7 @@ public class StatusEffectDisplay : MonoBehaviour
         e.icon.transform.localScale =
             Vector3.one * (lib.iconSize / largest);
 
-        e.baseColor = art ? Color.white : tint;
+        e.baseColor = art ? Color.white : new Color(tint.r, tint.g, tint.b, 1f);
         e.icon.color = e.baseColor;
 
         // ---------- TMP Stack Counter ----------
@@ -440,7 +448,9 @@ public class StatusEffectDisplay : MonoBehaviour
             // Readout for the Inspector: which icon, which sprite, where
             sb.Append(t)
               .Append("  sprite=")
-              .Append(e.icon.sprite ? e.icon.sprite.name : "none")
+              .Append(e.icon.sprite == whiteSprite
+                  ? "FALLBACK SQUARE (no sprite in library)"
+                  : e.icon.sprite ? e.icon.sprite.name : "none")
               .Append("  x=")
               .Append(x.ToString("0.00"))
               .Append('\n');

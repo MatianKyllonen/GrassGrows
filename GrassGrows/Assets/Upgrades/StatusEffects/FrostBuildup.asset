@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatusStatUpgrade
   requiredUpgrades: []
   RequireAny: 0
-  title: Frost buildup
+  title: Colder Winds
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fba6cf9568176054ca275b7c78ebf3f6, type: 3}
   maxStacks: 3
   rarity: 0
   stat: 5

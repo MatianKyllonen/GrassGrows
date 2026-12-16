@@ -16,7 +16,7 @@ MonoBehaviour:
   RequireAny: 0
   title: Toxic Dash
   description: Dashing through enemies applies poison.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 165ab0841ecb4724dadf8afe054a14de, type: 3}
   maxStacks: 1
   rarity: 1
   poisonTickSFX: {fileID: 8300000, guid: 1bde0f88a66819649bcbf7b711e2c932, type: 3}

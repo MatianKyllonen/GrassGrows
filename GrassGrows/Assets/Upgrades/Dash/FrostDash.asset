@@ -16,7 +16,7 @@ MonoBehaviour:
   RequireAny: 0
   title: Frost Dash
   description: Dashing through enemies builds frost.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0f0f219e02acc384ea290ad0ccd836bd, type: 3}
   maxStacks: 3
   rarity: 1
   baseBuildup: 35

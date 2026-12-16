@@ -16,7 +16,7 @@ MonoBehaviour:
   RequireAny: 0
   title: Freeze duration
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5291a904dc91e4d42a66247833f76c02, type: 3}
   maxStacks: 3
   rarity: 0
   stat: 4
